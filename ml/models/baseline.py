@@ -584,6 +584,7 @@ class BaselinePipeline:
                     name=f"rddh.{use_case}",
                     provider=self.llm.provider,
                     model=self.llm.model,
+                    prompt=messages,
                     metadata={
                         "use_case": use_case,
                         "pipeline_version": PIPELINE_VERSION,
@@ -596,6 +597,7 @@ class BaselinePipeline:
                         messages=messages, max_tokens=self.config.max_output_tokens
                     )
                     trace.usage = usage
+                    trace.output = raw
                     if usage.get("input_tokens") is not None:
                         metrics.answer.input_tokens = (metrics.answer.input_tokens or 0) + usage[
                             "input_tokens"
