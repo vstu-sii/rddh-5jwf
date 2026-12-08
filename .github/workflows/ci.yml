@@ -127,16 +127,47 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate compose file
-        run: docker compose -f compose.dev.yml config -q
+        run: docker compose config -q
 
       - name: Up and wait for all health checks
-        run: docker compose -f compose.dev.yml up -d --build --wait --wait-timeout 300
+        run: docker compose up -d --build --wait --wait-timeout 300
 
       - name: Smoke test
         run: |
           curl -fsS http://localhost:8000/health
           curl -fsS -o /dev/null http://localhost:3000/employee.html
           curl -fsS -o /dev/null http://localhost:3001/backoffice.html
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: End-to-end prototype acceptance
+        run: |
+          pip install httpx==0.27.2
+          python scripts/smoke_prototype.py
+
+      - name: Repeat migrations without data loss
+        run: |
+          docker compose exec -T expense_store python -m backend.migrate
+          docker compose exec -T expense_store python < scripts/check_migrations.py
+
+      - name: Browser acceptance (PDF, photo, partial reimbursement, CSV, mobile)
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+          python scripts/browser_smoke.py
+
+      - name: Redis outage and store restart recovery
+        run: python scripts/recovery_smoke.py
+
+      - name: Upload prototype acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prototype-acceptance
+          path: reports/
+          if-no-files-found: warn
 
       - name: Logs on failure
         if: failure()

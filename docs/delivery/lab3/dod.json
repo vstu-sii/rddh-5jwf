@@ -1,0 +1,179 @@
+{
+  "ok": true,
+  "summary": {
+    "total": 21,
+    "pass": 21,
+    "fail": 0,
+    "skip": 0
+  },
+  "checks": [
+    {
+      "id": "P-01",
+      "title": "PRD существует и назван конкретно",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "секций найдено 3/3"
+    },
+    {
+      "id": "P-02",
+      "title": "4–6 UC с альтернативным потоком",
+      "form": "COUNT",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "8 UC, 8 секций альтернативных потоков"
+    },
+    {
+      "id": "P-03",
+      "title": "UC трассируются на боль PRD",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "8 ссылок на боль при 8 UC"
+    },
+    {
+      "id": "P-04",
+      "title": "UC покрыты golden dataset (>= 3 записи)",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "UC-01=12, UC-02=7, UC-03=4, UC-04=6, UC-05=6, UC-06=3, UC-07=3, UC-08=4"
+    },
+    {
+      "id": "P-06",
+      "title": "Гипотезы фальсифицируемы",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "5 условий опровержения при 5 гипотезах"
+    },
+    {
+      "id": "A-01",
+      "title": "Ресёрч с источниками",
+      "form": "COUNT",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "8 уникальных ссылок"
+    },
+    {
+      "id": "A-02",
+      "title": "Кандидаты моделей с ценой",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "3 кандидатов, цена есть"
+    },
+    {
+      "id": "A-04",
+      "title": "JSON-схема ответа модели",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "схема валидна"
+    },
+    {
+      "id": "A-05",
+      "title": "Ответ модели валидируется схемой (тест есть)",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "tests\\test_llm_validation.py, tests\\__pycache__\\test_llm_validation.cpython-311-pytest-8.3.3.pyc"
+    },
+    {
+      "id": "D-01",
+      "title": "C4 проходит aact (0 violations)",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "╭───────✓ check──────────╮\n │                        │\n │  No violations found.  │\n │                        │\n ╰────────────────────────╯"
+    },
+    {
+      "id": "D-02",
+      "title": "C4 соответствует compose",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "12 контейнеров C4 имеют одноимённый сервис в compose"
+    },
+    {
+      "id": "D-03",
+      "title": "ERD соответствует схеме БД",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "все 13 таблиц есть в ERD"
+    },
+    {
+      "id": "D-04",
+      "title": "Схема БД применяется на чистой базе",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "schema.sql на месте; применение проверяет job schema в CI (psql)"
+    },
+    {
+      "id": "D-05",
+      "title": "Compose-скелет поднимается",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "14 сервисов, 11 с healthcheck"
+    },
+    {
+      "id": "D-06",
+      "title": "ADR на дорогие решения",
+      "form": "COUNT",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "4 ADR"
+    },
+    {
+      "id": "D-07",
+      "title": "У каждого ADR есть цена решения",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "все 4 ADR"
+    },
+    {
+      "id": "D-10",
+      "title": "Секретов нет в репозитории",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "находок нет"
+    },
+    {
+      "id": "Q-01",
+      "title": "Golden dataset валиден по схеме",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "ИТОГ: PASS"
+    },
+    {
+      "id": "Q-09",
+      "title": "Тест-план: 3 уровня + CI",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "все 4 секции на месте"
+    },
+    {
+      "id": "Q-10",
+      "title": "Threat model: входы + права модели",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "12 входов (нужно >= 6), секция прав есть, барьеры описаны"
+    },
+    {
+      "id": "Q-11",
+      "title": "OWASP LLM Top-10 покрыт",
+      "form": "CHECK",
+      "blocking": "merge",
+      "status": "PASS",
+      "detail": "10/10"
+    }
+  ]
+}

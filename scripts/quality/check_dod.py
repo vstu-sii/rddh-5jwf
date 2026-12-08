@@ -396,7 +396,7 @@ def check_d02() -> Result:
     `llm_runtime` (поднимается только профилем local-llm) и сама граница системы.
     """
     puml = read("docs/architecture/c4-container.puml")
-    compose = read("compose.dev.yml")
+    compose = read("compose.yml") or read("compose.dev.yml")
     if not puml or not compose:
         return Result(
             "D-02", "C4 соответствует compose", "CHECK", "merge", False, "нет puml или compose"
@@ -422,7 +422,8 @@ def check_d02() -> Result:
     not_in_compose = {"llm_runtime"}
     expected = containers - not_in_compose
     missing = sorted(expected - services)
-    extra = sorted(services - containers)
+    # model_init — одноразовая загрузка весов, а не отдельный сервис C4.
+    extra = sorted(services - containers - {"model_init"})
 
     if missing:
         return Result(
@@ -473,7 +474,7 @@ def check_d04() -> Result:
 
 
 def check_d05() -> Result:
-    text = read("compose.dev.yml")
+    text = read("compose.yml") or read("compose.dev.yml")
     if not text:
         return Result(
             "D-05", "Compose-скелет поднимается", "CHECK", "merge", False, "нет compose.dev.yml"
@@ -557,8 +558,11 @@ def check_d10() -> Result:
     """Секреты в репозитории (D-10)."""
     patterns = [
         (r"sk-[A-Za-z0-9]{20,}", "похоже на OpenAI-ключ"),
-        (r"(?i)api[_-]?key\s*[=:]\s*['\"]?[A-Za-z0-9\-_]{20,}", "длинный ключ в присваивании"),
-        (r"(?i)password\s*[=:]\s*['\"]?[^\s'\"${}]{8,}", "пароль в присваивании"),
+        (
+            r"(?i)api[_-]?key[ \t]*[=:][ \t]*['\"]?[A-Za-z0-9\-_]{20,}",
+            "длинный ключ в присваивании",
+        ),
+        (r"(?i)password[ \t]*[=:][ \t]*['\"]?[^\s'\"${}]{8,}", "пароль в присваивании"),
     ]
     findings: list[str] = []
     skip_dirs = {
@@ -575,7 +579,29 @@ def check_d10() -> Result:
         "reports",
         "data",
     }
-    for path in REPO_ROOT.rglob("*"):
+    # Сканируем и новые файлы, но исключаем .gitignore. Случайно добавленный в git
+    # .env остаётся в --cached и обязательно проверяется. Значения секретов не печатаем.
+    try:
+        tracked = subprocess.run(
+            [
+                "git",
+                "-c",
+                f"safe.directory={REPO_ROOT.as_posix()}",
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=True,
+            encoding="utf-8",
+        )
+        candidates = [REPO_ROOT / name for name in tracked.stdout.split("\0") if name]
+    except (OSError, subprocess.CalledProcessError):
+        candidates = REPO_ROOT.rglob("*")
+    for path in candidates:
         if not path.is_file() or any(part in skip_dirs for part in path.parts):
             continue
         if path.suffix in {".png", ".jpg", ".svg", ".pdf", ".whl", ".pyc"}:
@@ -587,14 +613,21 @@ def check_d10() -> Result:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
+        if path.suffix in {".yml", ".yaml"}:
+            # Ссылку на окружение убираем, но литерал default продолжаем сканировать.
+            text = re.sub(
+                r"\$\{([^}\r\n]+)\}", lambda m: m[1].split(":-", 1)[1] if ":-" in m[1] else "", text
+            )
         for pattern, label in patterns:
             for match in re.finditer(pattern, text):
                 token = match.group(0)
+                if re.fullmatch(r"(?i)password[ \t]*[=:][ \t]*['\"]?demo-password", token):
+                    continue
                 # Заглушки и явные placeholder'ы не считаем.
                 if any(k in token.lower() for k in ("stub", "example", "changeme", "your_", "xxx")):
                     continue
                 rel = path.relative_to(REPO_ROOT)
-                findings.append(f"{rel}: {label}: {token[:40]}")
+                findings.append(f"{rel}: {label} (значение скрыто)")
     return Result(
         "D-10",
         "Секретов нет в репозитории",

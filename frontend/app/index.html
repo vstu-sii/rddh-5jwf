@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RDDH — компенсация расходов</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section id="login-screen" class="login-shell">
+      <div class="brand large">rddh<span> / расходы</span></div>
+      <div class="login-card">
+        <div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
+        <h1>Расходы под контролем.</h1>
+        <p>Загрузите чек. Проверьте поля. Следите за компенсацией.</p>
+        <form id="login-form">
+          <label
+            >Корпоративная почта<input
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+              placeholder="you@company.ru"
+          /></label>
+          <label
+            >Пароль<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <button class="primary" type="submit">
+            Войти в кабинет <span>→</span>
+          </button>
+        </form>
+        <p class="small">
+          Доступ к заявкам определяется вашей учётной записью.
+        </p>
+      </div>
+      <div class="login-footer">Меньше рутины. Больше ясности.</div>
+    </section>
+    <div id="workspace" hidden>
+      <aside>
+        <a class="brand" href="/">rddh<span> / расходы</span></a>
+        <div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <nav>
+          <button class="nav-button active" data-view="expenses">
+            ◫ <span id="nav-label">Мои расходы</span>
+          </button>
+          <button
+            class="nav-button"
+            data-view="registries"
+            id="registry-nav"
+            hidden
+          >
+            ▤ Реестры выплат
+          </button>
+        </nav>
+        <div class="aside-bottom">
+          <span class="avatar" id="avatar">А</span>
+          <div><b id="user-name"></b><small id="user-role"></small></div>
+          <button class="icon-button" id="logout" aria-label="Выйти">↗</button>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <div class="eyebrow" id="section-label">ЛИЧНЫЙ КАБИНЕТ</div>
+            <h1 id="page-title">Мои расходы</h1>
+          </div>
+          <div class="actions">
+            <button id="refresh">Обновить</button
+            ><button class="primary" id="add-expense">+ Добавить чек</button>
+          </div>
+        </header>
+        <p class="subtitle" id="page-description">
+          Все ваши заявки и их статусы — в одном месте.
+        </p>
+        <div id="summary" class="stats"></div>
+        <section class="panel">
+          <div class="panel-heading">
+            <h2 id="list-title">Заявки на компенсацию</h2>
+            <span id="count" class="muted"></span>
+          </div>
+          <div id="filters">
+            <label
+              >Статус
+              <select id="status-filter">
+                <option value="">Все статусы</option>
+                <option value="processing">Распознаётся</option>
+                <option value="recognized">Проверьте поля</option>
+                <option value="in_review">На проверке</option>
+                <option value="submitted">Отправлен</option>
+                <option value="approved">Одобрен</option>
+                <option value="rejected">Отклонён</option>
+                <option value="in_registry">В реестре</option>
+                <option value="no_receipt">Без чека</option>
+              </select></label
+            >
+          </div>
+          <div id="content" aria-live="polite">
+            <div class="empty">Загружаем заявки…</div>
+          </div>
+        </section>
+        <p class="footnote">
+          Предложение категории требует проверки. Решение о выплате принимает
+          бухгалтер.
+        </p>
+      </main>
+    </div>
+    <dialog id="modal">
+      <div class="dialog-heading">
+        <h2 id="modal-title"></h2>
+        <button id="close-modal" class="icon-button" aria-label="Закрыть">
+          ×
+        </button>
+      </div>
+      <div id="modal-content"></div>
+    </dialog>
+  </body>
+</html>

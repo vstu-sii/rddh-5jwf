@@ -16,13 +16,16 @@
 
 **URL:** https://rddh-hello-world.onrender.com
 
-Сейчас в проде — заглушка (`GET /`, `GET /health`), задеплоенная на Render.com. Прод существует с первой недели и дальше только наращивается.
+URL принадлежит существующему сервису лабы 1. Новый прототип лабы 3 подготовлен в этой ветке; публикация через личный кабинет Render ещё требуется. Статус и результаты приёмки — в [docs/agent-workflow.md](docs/agent-workflow.md), инструкция — [docs/deploy.md](docs/deploy.md).
 
 ## Структура репозитория
 
 ```
 .
-├── app/                     # Backend API (FastAPI) — контейнер `api`
+├── app/                     # Совместимая точка входа API
+├── backend/                 # API, expense_store, worker, OCR, LLM-транспорт, модели входа
+├── frontend/app/            # Рабочий адаптивный UI сотрудника и бухгалтера
+├── migrations/              # Версионированные транзакционные SQL-миграции
 ├── stubs/                   # HTTP-заглушка для ещё не реализованных сервисов C4
 ├── frontend/prototype/      # Кликабельный прототип UI + скриншоты
 ├── database/
@@ -42,7 +45,8 @@
 │   ├── workflows/ci.yml     # CI: lint, format, test, aact, schema, build, compose
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── aact.config.ts           # Правила проверки архитектуры (aact)
-├── compose.dev.yml          # Dev-скелет: все контейнеры C4 (заглушки + Postgres, Redis, S3)
+├── compose.yml              # Рабочая система + OpenTelemetry / Jaeger
+├── compose.dev.yml          # Совместимый include основного Compose
 ├── .env.example             # Переменные окружения (шаблон)
 ├── Dockerfile
 ├── render.yaml              # Blueprint для деплоя на Render.com
@@ -56,44 +60,74 @@
 
 Архитектурные решения и их цена — в [`docs/adr/README.md`](docs/adr/README.md).
 
-## Как поднять локально
+## Как поднять лабораторную 3
 
-Требуется Docker и Docker Compose.
+Требуются Docker Engine и Compose v2 с поддержкой `include` (2.20+).
 
 ```bash
-cp .env.example .env
-docker compose -f compose.dev.yml up --build
+cp .env.example .env             # PowerShell: Copy-Item .env.example .env
+# Если .env уже есть после лабы 2, сохраните его и добавьте новые переменные из шаблона.
+docker compose up -d --build --wait --wait-timeout 300
 ```
-
-Поднимаются все контейнеры из C4: настоящие Postgres (`expense_db`, схема применяется автоматически), Redis (`task_queue`), S3-хранилище SeaweedFS (`receipt_files`), API и HTTP-заглушки ещё не реализованных сервисов — каждый с healthcheck. Порты настраиваются в `.env`.
 
 | Что | Адрес |
 | --- | --- |
-| Backend API | http://localhost:8000/health |
-| Приложение сотрудника (прототип) | http://localhost:3000/employee.html |
-| Кабинет бухгалтера (прототип) | http://localhost:3001/backoffice.html |
-| БД | `docker compose -f compose.dev.yml exec expense_db psql -U rddh` |
+| Кабинеты сотрудника и бухгалтера | http://localhost:3000 / http://localhost:3001 |
+| UI и Backend API | http://localhost:8000 |
+| OpenAPI публичного приложения | http://localhost:8000/docs |
+| Readiness: API + PostgreSQL + S3 + Redis | http://localhost:8000/health/ready |
+| Трейсы вызовов модели | http://localhost:16686 |
 
-Подъём занимает меньше 10 минут на чистой машине с уже установленным Docker (повторный — меньше минуты). Локальная LLM (Ollama, ~5 ГБ) по умолчанию не поднимается: `docker compose -f compose.dev.yml --profile local-llm up`.
+Вход в локальную синтетическую компанию: `employee@example.test` (сотрудник) или
+`accountant@example.test` (бухгалтер), пароль обоих по умолчанию `demo-password`.
+Пароли меняются через `EMPLOYEE_PASSWORD` / `ACCOUNTANT_PASSWORD` **перед первым seed**.
+В проде обязательны собственные пароли, `SESSION_SECRET` и `SERVICE_TOKEN`.
+Существующие учётные записи повторный seed не меняет.
 
-Сети повторяют архитектуру: к БД и файлам подключён только `expense_store`, в интернет выходят только ACL-адаптеры.
+Загрузите фото/PDF (до 5 МБ каждый), дождитесь распознавания, откройте строку, проверьте
+поля и отправьте. Войдите бухгалтером, примите решение с причиной, создайте реестр за даты
+покупок. В смешанном чеке можно выбрать только компенсируемые позиции.
 
-### Без Docker (локальный Python)
+По умолчанию вся прикладная система работает с явной ручной проверкой при недоступности
+модели. Для настоящей локальной Qwen:
+
+```bash
+docker compose --profile local-llm up -d
+# model_init автоматически скачивает qwen2.5:7b-instruct (~5 ГБ).
+docker compose logs -f model_init
+```
+
+После успешной загрузки модели отправьте новый чек. UI → API → очередь → worker →
+OCR/PDF → LLM → PostgreSQL — настоящий путь запроса. Оригиналы сохраняются в S3.
+Результаты миграций находятся в `schema_migration`; существующая база лабы 2 обновляется
+без удаления volume. Повторный `up` сохраняет заявки. Старая команда
+`docker compose -f compose.dev.yml up --build` поддерживается.
+
+### Проверка
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate; PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-uvicorn app.main:app --reload
-```
-
-### Тесты и линтер
-
-```bash
-pytest
+pytest -q
 ruff check .
 ruff format --check .
+python scripts/smoke_prototype.py
+
+# Настоящий браузер, PDF + фото + частичная выплата + CSV + мобильный экран
+pip install -r requirements-browser.txt
+python -m playwright install chromium
+python scripts/browser_smoke.py       # Windows с установленным Chrome: --channel chrome
+
+# Проверка восстановления; временно останавливает Redis именно этого Compose
+python scripts/recovery_smoke.py
 ```
+
+Отчёты локальных прогонов — `reports/`, результаты приёмки в репозитории —
+[docs/delivery/lab3/](docs/delivery/lab3/). Данные smoke синтетические и остаются в локальной БД.
+Только `expense_store` подключён к сети `data` и владеет PostgreSQL/S3 (ADR-0002).
+Независимый запуск одного `uvicorn app.main:app` требует доступных `EXPENSE_STORE_URL`,
+`REDIS_URL` и совпадающего `SERVICE_TOKEN`.
 
 ## Качество и безопасность
 
@@ -141,6 +175,6 @@ Workflow `.github/workflows/ci.yml` гоняется на каждый PR и п�
 | `architecture` | `aact check` по C4 Container — 0 нарушений |
 | `schema` | `database/schema.sql` накатывается на чистый PostgreSQL 16 |
 | `build` | Сборка Docker-образа API |
-| `compose` | Dev-скелет поднимается, все healthcheck зелёные, smoke-запросы к API и фронтендам |
+| `compose` | Рабочая система, миграции, API smoke и браузерная приёмка с artifacts |
 
 Мёрж в `main` заблокирован, пока CI не зелёный.

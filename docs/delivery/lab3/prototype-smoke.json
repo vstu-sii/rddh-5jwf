@@ -1,0 +1,17 @@
+{
+  "expense_id": 9,
+  "registry_id": 5,
+  "checks": [
+    "UI, readiness, anonymous access denied",
+    "Role permissions, file signature and upload limit",
+    "Upload → queue → worker → model transport → DB; original preserved; duplicate rejected",
+    "Employee confirmation → accountant approval → exact registry total, exclusions and CSV"
+  ],
+  "recognition": {
+    "degraded": true,
+    "t_total_ms": 1089,
+    "tokens_in": null,
+    "tokens_out": null,
+    "llm_model": "qwen2.5:7b-instruct"
+  }
+}
