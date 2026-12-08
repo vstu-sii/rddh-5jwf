@@ -13,9 +13,9 @@
 
 ## Источник данных и ограничения
 
-Ноутбук читает `data/golden/v*.jsonl` (или путь из `GOLDEN_DATASET`). В исходном архиве проекта присутствует **план** Golden Dataset, но сам файл `data/golden/v20260923.jsonl` ещё не приложен: в `golden-dataset-plan.md` он обозначен как создаваемый после первых интервью. Поэтому численные результаты не заполняются выдуманными значениями. Перед запуском нужно положить утверждённый обезличенный JSONL в `data/golden/`.
+По умолчанию ноутбук читает [Golden Dataset v1](../quality/golden-dataset/v1.jsonl). Другую версию можно указать через `GOLDEN_DATASET`. В v1 45 исходных записей, преимущественно синтетических. Валидатор набора проходит, включая проверку PII.
 
-Контракт записи берётся из `docs/quality/golden-dataset-plan.md`: `id`, `input`, `reference`, `meta`, `run`. Для этого эксперимента используются `input.type`, `input.merchant_raw`, `input.ocr_text`/`input.pdf_text`, `reference.category`, `reference.merchant_canonical`, `meta.company_id`, `meta.*`. Записи `mixed_batch` исключаются из этого прогона: план требует разворачивать их в отдельные расходы, каждый со своим типом `receipt_photo` или `receipt_pdf`.
+Четыре записи `mixed_batch` разворачиваются по разметке файлов v1 в восемь расходов. Ноутбук берёт текст фото из соответствующей строки OCR, текст PDF из `pdf_text` и эталонную категорию из позиции каждого файла. Нечитаемый PDF из `gs-043` сохраняется с пустым текстом. Столбец `batch_id` связывает дочерние строки с исходной записью. После разворота оцениваются 49 расходов.
 
 **Важное ограничение allowlist.** Формат Golden Dataset не содержит отдельного поля со справочником разрешённых категорий. Поэтому в ноутбуке категории для каждой компании формируются из эталонных `reference.category` этой компании. Это только eval-аппроксимация, не проверка реального tenant-scoped справочника. Перед product gate нужно передавать именно действующий справочник категорий компании.
 
@@ -32,7 +32,7 @@ pip install -r requirements-dev.txt
 pip install pandas jupyter nbconvert
 ```
 
-Для baseline из предыдущего этапа в корне проекта должны быть доступны `baseline.py` и пакет `ml/tracing/` (включая `langfuse_tracer.py`). Адрес локального OpenAI-compatible endpoint задаётся переменными `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT_S`.
+Ноутбук импортирует `ml.models.baseline` из этого репозитория. Адрес локального OpenAI-совместимого endpoint и параметры подключения задаются переменными `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` и `LLM_TIMEOUT_S`.
 
 ## Трассировка LLM
 
@@ -50,25 +50,29 @@ pip install pandas jupyter nbconvert
 
 ## Воспроизводимый запуск
 
-Из корня репозитория, после установки зависимостей и добавления датасета:
+Опубликованный прогон использует Qwen2.5-7B-Instruct-1M GGUF `Q8_0` и llama.cpp b13075 (Vulkan) на RTX 5070. Для тех же параметров запустите сервер в отдельном терминале. [Релиз llama.cpp b13075](https://github.com/ggml-org/llama.cpp/releases/tag/b13075)
+
+```text
+llama-server -m /path/to/Qwen2.5-7B-Instruct-1M-Q8_0.gguf --alias qwen2.5-7b-instruct-1m --host 127.0.0.1 --port 1234 -c 4096 -ngl 99 -np 1 --no-ui
+```
+
+Из корня репозитория выполните:
 
 ```bash
-GOLDEN_DATASET=data/golden/v20260923.jsonl \
-LLM_BASE_URL=http://localhost:1234/v1 \
-LLM_MODEL=Qwen2.5-7B-Instruct \
-python -m jupyter nbconvert --to notebook --execute docs/experiments/lab3_golden_eval.ipynb --output lab3_golden_eval.executed.ipynb
+LLM_BASE_URL=http://127.0.0.1:1234/v1 \
+LLM_MODEL=qwen2.5-7b-instruct-1m \
+python -m nbconvert --to notebook --execute docs/experiments/lab3_golden_eval.ipynb --output-dir tmp --output lab3_golden_eval.executed.ipynb --ExecutePreprocessor.timeout=600
 ```
 
 Windows PowerShell:
 
 ```powershell
-$env:GOLDEN_DATASET="data/golden/v20260923.jsonl"
-$env:LLM_BASE_URL="http://localhost:1234/v1"
-$env:LLM_MODEL="Qwen2.5-7B-Instruct"
-python -m jupyter nbconvert --to notebook --execute docs/experiments/lab3_golden_eval.ipynb --output lab3_golden_eval.executed.ipynb
+$env:LLM_BASE_URL = "http://127.0.0.1:1234/v1"
+$env:LLM_MODEL = "qwen2.5-7b-instruct-1m"
+python -m nbconvert --to notebook --execute docs/experiments/lab3_golden_eval.ipynb --output-dir tmp --output lab3_golden_eval.executed.ipynb --ExecutePreprocessor.timeout=600
 ```
 
-Запуск выполняет реальные запросы к локальной модели. Зафиксируйте модель/квантование, endpoint, версию датасета и commit baseline рядом с результатами. Не запускайте одновременно несколько копий на одном локальном сервере, если нужен сопоставимый latency.
+Для фиксации окружения в summary задайте `LAB3_MODEL_RUNTIME`, `LAB3_MODEL_QUANTIZATION` и `LAB3_HARDWARE`. Путь и SHA-256 датасета, модель, endpoint и коммит baseline фиксируются автоматически. Для сравнения latency запускайте один прогон за раз.
 
 ## Артефакты запуска
 
@@ -76,9 +80,10 @@ python -m jupyter nbconvert --to notebook --execute docs/experiments/lab3_golden
 
 - `per_request_<timestamp>.csv` — одна строка на каждый golden case, включая latency, токены, предсказание, эталон и статус ошибки;
 - `summary_<timestamp>.json` — агрегаты, параметры прогона и путь к датасету;
-- `latest_per_request.csv` и `latest_summary.json` — стабильные имена для сравнения запусков.
+- `llm_traces_<timestamp>.jsonl` — метаданные каждой попытки вызова, включая повторные. Связь с CSV по `correlation_id`.
+- `latest_per_request.csv` и `latest_summary.json` — локальные копии последнего прогона.
 
-Таблица в ноутбуке — удобный preview; CSV/JSON являются долговременным результатом и попадают в git только если команда решила версионировать экспериментальные результаты.
+В git сохранены файлы с идентификатором опубликованного прогона.
 
 ## Как читать результаты для продукта
 
@@ -90,34 +95,30 @@ python -m jupyter nbconvert --to notebook --execute docs/experiments/lab3_golden
 
 ## Решения после прогона
 
-Пока нет самого JSONL Golden Dataset и реального прогона на доступном endpoint, нельзя честно объявить baseline точным или быстрым. В качестве текущего решения:
-
-- не включать автоматическое одобрение компенсации; LLM выдаёт только подсказку категории;
-- сохранять ручную проверку для mixed basket, недостаточных данных, низкой уверенности и ошибок;
-- не менять промпт по одному агрегату: сначала просмотреть строки ошибок и сегменты фото/PDF;
-- после получения датасета сравнить этот baseline с результатами Lab 1: там было всего 6 синтетических кейсов и 36 вызовов; средняя latency составила около 603 мс для `A_short` и 672 мс для `B_guardrailed`, средние total tokens — около 215 и 351 соответственно. Эти значения не являются результатом Lab 3 и не сопоставимы напрямую без одинаковых модели, endpoint и условий нагрузки;
-- принять продуктовый latency budget и допустимую ручную нагрузку только после обсуждения с Product/Quality и проверки на целевом железе.
+- Baseline выдаёт подсказку категории. Решение о компенсации остаётся за процессом проверки.
+- Ручная проверка сохраняется для смешанных корзин, недостаточных данных, низкой уверенности и ошибок.
+- Для сравнения с Lab 1 потребуется повторить оба эксперимента на одинаковых модели, endpoint и условиях нагрузки. В Lab 1 использовались шесть синтетических кейсов.
+- Продуктовый бюджет latency и допустимая нагрузка на ручную проверку требуют согласования с Product/Quality и проверки на целевом железе.
 
 ### Критерий завершения Lab 3
 
-- [ ] Есть утверждённая версия JSONL, `anonymized=true`, данные без PII.
-- [ ] Запуск команды завершился, все записи имеют результат или сохранённую ошибку.
-- [ ] Сохранены per-request CSV и summary JSON.
-- [ ] Показаны метрики в целом и по типу входа; в каждой строке агрегата указано `n`.
-- [ ] Просмотрены ошибки и случаи `needs_review`; продуктовые решения записаны ниже с датой и владельцем.
+- [x] Проверена версия Golden Dataset v1 из репозитория.
+- [x] Ноутбук завершился, по каждому расходу есть результат или сохранённая ошибка.
+- [x] Сохранены per-request CSV, summary JSON и JSONL трассировки.
+- [x] Показаны метрики в целом и по типу входа с объёмом выборки `n`.
+- [x] Просмотрены ошибки и случаи `needs_review`. Владельцы дальнейшего разбора — AI Engineering и Quality.
 
 ## Записка по итогам запуска
 
-Заполнить после выполнения ноутбука:
+8 декабря 2026 г., прогон `20261208T152020372206Z`. В CSV 49 расходов с latency и usage. В трассировке 60 попыток, включая 11 повторов. Все попытки сверены с CSV по `correlation_id` и суммам входных и выходных токенов. [CSV](results/lab3/per_request_20261208T152020372206Z.csv) · [Сводка JSON](results/lab3/summary_20261208T152020372206Z.json) · [Трассировка JSONL](results/lab3/llm_traces_20261208T152020372206Z.jsonl)
 
-| Метрика | Значение | Продуктовая интерпретация / решение |
-|---|---:|---|
-| Категория exact match, всего (`n=...`) | — | — |
-| Exact match, фото (`n=...`) | — | — |
-| Exact match, PDF (`n=...`) | — | — |
-| Review rate | — | — |
-| Latency p50 / p95 | — | Сверить с согласованным SLO |
-| Input / output tokens на запрос | — | Проверить размер контекста и ответа |
-| Ошибки endpoint/контракта | — | Разобрать причины отдельно от качества модели |
+| Сегмент | Расходы | Валидные ответы | Exact match среди валидных | Latency p50 / p95, мс | Средние входные / выходные токены на расход |
+|---|---:|---:|---:|---:|---:|
+| Все | 49 | 44 | 37/44 (84,1%) | 2 039 / 4 184 | 1 245 / 169,8 |
+| Фото | 28 | 27 | 25/27 (92,6%) | 2 047 / 4 178 | 1 177,9 / 160,9 |
+| PDF | 21 | 17 | 12/17 (70,6%) | 2 039 / 4 186 | 1 334,4 / 181,6 |
+| Расходы из `mixed_batch` | 8 | 7 | 6/7 (85,7%) | 1 940 / 3 729 | 1 257 / 165,3 |
 
-**Что меняем сейчас:** сохраняем bounded categorization + allowlist + human-in-the-loop; не передаём модели право решать о компенсации. Следующее изменение выбираем по конкретным ошибкам Golden Dataset, а не по предположению.
+Среди валидных ответов 11 из 44 отправлены на ручную проверку. С учётом пяти ошибок контракта на ручную проверку ушло 16 из 49 расходов. Из 16 попыток с ошибкой JSON-контракта 11 исправлены повторным запросом. Четыре из пяти окончательных ошибок пришлись на PDF, в том числе на нечитаемый `gs-043-pdf`. Читаемое фото из той же пачки получило верную категорию. Exact match продавца составил 4/44.
+
+AI Engineering и Quality разбирают ошибки контракта PDF и слабую нормализацию продавца перед следующим изменением промпта. Результаты этого прогона используются для оценки подсказок категории и ручной проверки.

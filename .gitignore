@@ -27,3 +27,7 @@ tmp/
 .piptmp/
 reports/
 pytest-cache-files-*/
+
+# Локальные копии последнего прогона Lab 3
+/docs/experiments/results/lab3/latest_per_request.csv
+/docs/experiments/results/lab3/latest_summary.json
