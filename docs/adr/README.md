@@ -51,8 +51,8 @@ ADR пишутся **только на решения об архитектур�
 | ADR-0003 | Выбор моделей (Qwen2.5-7B, GPT-5 mini, GigaChat 2 Lite) | выбор модели | [model-candidates.md](../model-candidates.md) |
 | ADR-0003 | `max_input_tokens`, `max_output_tokens`, пороги 80/90/100% | порог и бюджет | [model-candidates.md](../model-candidates.md) |
 | ADR-0003 | Проверка качества локальной модели на golden dataset | критерий качества | [model-candidates.md](../model-candidates.md), [success-criteria.md](../quality/success-criteria.md) |
-| ADR-0001 | Поведение экрана «Распознаём» | поведение интерфейса | [UC-01](../use-cases/uc-01-upload-receipt.md) |
-| ADR-0001 | Статусы `degraded` / `needs_review` | словарь и схема | [glossary.md](../glossary.md), `database/schema.sql` |
+| ADR-0001 | Поведение экрана «Распознаём» | поведение интерфейса | [UC-01](../use-cases/README.md) |
+| ADR-0001 | Статусы `degraded` / `needs_review` | словарь и схема | [glossary.md](../glossary.md); схема БД — в миграциях `expense_store` (см. ADR-0002) |
 
 Все значения уже были в целевых документах — переносить пришлось ссылки, а не текст.
 
