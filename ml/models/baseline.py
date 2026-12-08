@@ -113,8 +113,8 @@ class AnswerMetrics:
     retries: int = 0
     errors: int = 0
     latency_ms: float = 0.0
-    input_tokens: int = 0
-    output_tokens: int = 0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
     estimated_cost: float = 0.0
 
 
@@ -359,8 +359,12 @@ class OpenAICompatibleLocalClient:
             if not isinstance(content, str):
                 raise ValueError("assistant content is not text")
             return content, {
-                "input_tokens": int(usage.get("prompt_tokens", 0) or 0),
-                "output_tokens": int(usage.get("completion_tokens", 0) or 0),
+                key: int(usage[field])
+                for key, field in (
+                    ("input_tokens", "prompt_tokens"),
+                    ("output_tokens", "completion_tokens"),
+                )
+                if usage.get(field) is not None
             }
         except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ProviderError("Malformed provider response", retryable=True) from exc
@@ -496,8 +500,9 @@ class BaselinePipeline:
         expense: ExpenseInput,
         categories: list[Category],
         use_case: str = "categorize_receipt",
+        correlation_id: str | None = None,
     ) -> CategorizationResult:
-        correlation_id = str(uuid.uuid4())
+        correlation_id = correlation_id or str(uuid.uuid4())
         metrics = RunMetrics()
         allowed = {c.name for c in categories}
 
@@ -573,30 +578,33 @@ class BaselinePipeline:
             started = time.perf_counter()
             metrics.answer.calls += 1
             try:
-                # One Langfuse generation per physical provider request, including retries.
+                # One generation per provider attempt, including schema repairs and retries.
                 with self.tracer.generation(
                     correlation_id=correlation_id,
                     name=f"rddh.{use_case}",
                     provider=self.llm.provider,
                     model=self.llm.model,
-                    prompt=messages,
                     metadata={
                         "use_case": use_case,
                         "pipeline_version": PIPELINE_VERSION,
                         "prompt_version": self.config.prompt_version,
                         "schema_version": SCHEMA_VERSION,
                         "attempt": metrics.answer.calls,
-                        "company_id": expense.company_id,
-                        "policy_version": expense.policy_version,
                     },
                 ) as trace:
                     raw, usage = self.llm.complete(
                         messages=messages, max_tokens=self.config.max_output_tokens
                     )
-                    trace.success(output=raw, usage=usage)
-                metrics.answer.input_tokens += usage.get("input_tokens", 0)
-                metrics.answer.output_tokens += usage.get("output_tokens", 0)
-                output = parse_and_validate(raw, allowed)
+                    trace.usage = usage
+                    if usage.get("input_tokens") is not None:
+                        metrics.answer.input_tokens = (metrics.answer.input_tokens or 0) + usage[
+                            "input_tokens"
+                        ]
+                    if usage.get("output_tokens") is not None:
+                        metrics.answer.output_tokens = (metrics.answer.output_tokens or 0) + usage[
+                            "output_tokens"
+                        ]
+                    output = parse_and_validate(raw, allowed)
                 break
             except ProviderError as exc:
                 metrics.answer.errors += 1
@@ -657,9 +665,10 @@ class BaselinePipeline:
             confidence_threshold=self.config.confidence_threshold,
         )
         metrics.answer.estimated_cost = (
-            metrics.answer.input_tokens * self.config.input_price_per_million / 1_000_000
-            + metrics.answer.output_tokens * self.config.output_price_per_million / 1_000_000
-        )
+            metrics.answer.input_tokens or 0
+        ) * self.config.input_price_per_million / 1_000_000 + (
+            metrics.answer.output_tokens or 0
+        ) * self.config.output_price_per_million / 1_000_000
         status = "review" if output["needs_review"] else "suggested"
 
         return CategorizationResult(
@@ -691,9 +700,10 @@ class BaselinePipeline:
         explanation: str,
     ) -> CategorizationResult:
         metrics.answer.estimated_cost = (
-            metrics.answer.input_tokens * self.config.input_price_per_million / 1_000_000
-            + metrics.answer.output_tokens * self.config.output_price_per_million / 1_000_000
-        )
+            metrics.answer.input_tokens or 0
+        ) * self.config.input_price_per_million / 1_000_000 + (
+            metrics.answer.output_tokens or 0
+        ) * self.config.output_price_per_million / 1_000_000
         return CategorizationResult(
             merchant_canonical=None,
             category="Не определено",

@@ -14,7 +14,7 @@ Install:
     pip install "fastapi>=0.115,<1" "pydantic>=2.7,<3"
 
 Mount:
-    from ai import router, install_ai_error_handlers
+    from backend.routers.ai import router, install_ai_error_handlers
     app.include_router(router)
     install_ai_error_handlers(app)
 """
@@ -32,7 +32,6 @@ from enum import Enum
 from typing import Any
 from uuid import UUID
 
-from baseline import BaselinePipeline, Category, ExpenseInput
 from fastapi import (
     APIRouter,
     Depends,
@@ -47,6 +46,8 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
+
+from ml.models.baseline import BaselinePipeline, Category, ExpenseInput
 
 router = APIRouter()
 bearer_scheme = HTTPBearer(
@@ -559,6 +560,7 @@ async def categorize_expense(
                 expense=expense,
                 categories=categories,
                 use_case="categorize_receipt",
+                correlation_id=correlation_id,
             ),
             timeout=MODEL_TIMEOUT_SECONDS,
         )
