@@ -30,8 +30,9 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Protocol
+from typing import Any, Protocol
 
 from ml.tracing.langfuse_tracer import LLMTraceRecorder
 
@@ -61,6 +62,7 @@ ALLOWED_REASON_CODES = {
 # ---------------------------------------------------------------------------
 # Contracts
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class Category:
@@ -204,27 +206,32 @@ USE_CASE_PROMPTS = {
 Если чек содержит товары/услуги из разных категорий и нет утверждённого правила
 разделения, не выбирай одну категорию — отправь на ручную проверку.
 Объяснение должно ссылаться на конкретные переданные признаки, а не на догадки.""",
-
     "normalize_merchant": """Задача: нормализовать название продавца.
 Убирай технический шум и очевидные варианты написания только если идентичность
 продавца подтверждается входными данными или переданным справочником.
 Не превращай неизвестную строку в известный бренд по догадке.
 Если надёжно нормализовать нельзя, верни merchant_canonical=null и needs_review=true.
 Категорию не угадывай: при отсутствии оснований используй «Не определено».""",
-
-    "categorize_bank_operation": """Задача: предложить категорию по нормализованной банковской операции
-и связанному чеку, если он передан.
+    "categorize_bank_operation": (
+        "Задача: предложить категорию по нормализованной банковской операции\n"
+        """и связанному чеку, если он передан.
 Одного факта перевода физлицу/СБП недостаточно для определения назначения.
 Не делай вывод о назначении по имени физлица.
-Если чек отсутствует или связь неоднозначна, отправь на ручную проверку.""",
+Если чек отсутствует или связь неоднозначна, отправь на ручную проверку."""
+    ),
 }
 
 OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": [
-        "merchant_canonical", "category", "subcategory", "confidence",
-        "needs_review", "reason_code", "explanation",
+        "merchant_canonical",
+        "category",
+        "subcategory",
+        "confidence",
+        "needs_review",
+        "reason_code",
+        "explanation",
     ],
     "properties": {
         "merchant_canonical": {"type": ["string", "null"], "maxLength": 160},
@@ -295,6 +302,7 @@ def build_messages(
 # OpenAI-compatible local inference adapter (LM Studio / compatible server)
 # ---------------------------------------------------------------------------
 
+
 class OpenAICompatibleLocalClient:
     provider = "local"
 
@@ -305,7 +313,9 @@ class OpenAICompatibleLocalClient:
         model: str | None = None,
         timeout_s: float | None = None,
     ):
-        self.base_url = (base_url or os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")).rstrip("/")
+        self.base_url = (base_url or os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")).rstrip(
+            "/"
+        )
         self.api_key = api_key or os.getenv("LLM_API_KEY", "local")
         self.model = model or os.getenv("LLM_MODEL", DEFAULT_MODEL)
         self.timeout_s = timeout_s or float(os.getenv("LLM_TIMEOUT_S", "20"))
@@ -360,6 +370,7 @@ class OpenAICompatibleLocalClient:
 # Contract validation and deterministic safety gate
 # ---------------------------------------------------------------------------
 
+
 def parse_and_validate(raw: str, allowed_categories: set[str]) -> dict[str, Any]:
     try:
         # Be strict: no markdown fences, no prefix/suffix text.
@@ -386,7 +397,7 @@ def parse_and_validate(raw: str, allowed_categories: set[str]) -> dict[str, Any]
         raise OutputContractError("invalid_subcategory")
 
     confidence = value["confidence"]
-    if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+    if isinstance(confidence, bool) or not isinstance(confidence, int | float):
         raise OutputContractError("confidence_must_be_number")
     if not 0 <= float(confidence) <= 1:
         raise OutputContractError("confidence_out_of_range")
@@ -432,19 +443,20 @@ def apply_post_llm_gate(
         result["subcategory"] = None
         result["needs_review"] = True
         result["reason_code"] = (
-            "mixed_basket" if "mixed_basket" in review_reasons
-            else "low_confidence" if "low_confidence" in review_reasons
+            "mixed_basket"
+            if "mixed_basket" in review_reasons
+            else "low_confidence"
+            if "low_confidence" in review_reasons
             else "insufficient_data"
         )
-        result["explanation"] = (
-            "Требуется ручная проверка: " + ", ".join(review_reasons)
-        )[:400]
+        result["explanation"] = ("Требуется ручная проверка: " + ", ".join(review_reasons))[:400]
     return result
 
 
 # ---------------------------------------------------------------------------
 # Orchestration, bounded retry, separate retrieval/answer accounting
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class BaselineConfig:
@@ -494,7 +506,10 @@ class BaselinePipeline:
             policy_outcome = self.policy_check(expense)
             if policy_outcome:
                 return self._review_result(
-                    expense, correlation_id, metrics, reason="policy_conflict",
+                    expense,
+                    correlation_id,
+                    metrics,
+                    reason="policy_conflict",
                     explanation=f"Ручная проверка: {policy_outcome}",
                 )
 
@@ -504,9 +519,9 @@ class BaselinePipeline:
         # Search/retrieval is optional and separately instrumented.
         retrieved: list[SearchDocument] = []
         if self.config.retrieval_enabled and self.retriever:
-            query = " ".join(
-                filter(None, [expense.merchant_raw, *expense.item_descriptions[:5]])
-            )[:500]
+            query = " ".join(filter(None, [expense.merchant_raw, *expense.item_descriptions[:5]]))[
+                :500
+            ]
             started = time.perf_counter()
             metrics.search.calls += 1
             try:
@@ -521,7 +536,8 @@ class BaselinePipeline:
                 metrics.search.errors += 1
                 LOGGER.warning(
                     "retrieval_failed correlation_id=%s error_type=%s",
-                    correlation_id, type(exc).__name__,
+                    correlation_id,
+                    type(exc).__name__,
                 )
                 retrieved = []
             finally:
@@ -538,8 +554,14 @@ class BaselinePipeline:
         estimated_input_tokens = sum(len(m["content"]) for m in messages) // 4
         if estimated_input_tokens > self.config.max_input_tokens:
             return self._review_result(
-                expense, correlation_id, metrics, reason="insufficient_data",
-                explanation="Контекст превышает лимит обработки; требуется сокращение данных или ручная проверка.",
+                expense,
+                correlation_id,
+                metrics,
+                reason="insufficient_data",
+                explanation=(
+                    "Контекст превышает лимит обработки; "
+                    "требуется сокращение данных или ручная проверка."
+                ),
             )
         output: dict[str, Any] | None = None
         last_contract_error: str | None = None
@@ -581,11 +603,18 @@ class BaselinePipeline:
                 if not exc.retryable or provider_retries >= self.config.max_retries:
                     LOGGER.error(
                         "llm_provider_failed correlation_id=%s status=%s",
-                        correlation_id, exc.status_code,
+                        correlation_id,
+                        exc.status_code,
                     )
                     return self._review_result(
-                        expense, correlation_id, metrics, reason="other",
-                        explanation="AI-подсказка временно недоступна; заявка сохранена для ручной проверки.",
+                        expense,
+                        correlation_id,
+                        metrics,
+                        reason="other",
+                        explanation=(
+                            "AI-подсказка временно недоступна; "
+                            "заявка сохранена для ручной проверки."
+                        ),
                     )
                 provider_retries += 1
                 metrics.answer.retries += 1
@@ -611,8 +640,14 @@ class BaselinePipeline:
 
         if output is None:
             return self._review_result(
-                expense, correlation_id, metrics, reason="other",
-                explanation=f"Ответ модели не прошёл контракт ({last_contract_error or 'provider_error'}); нужна ручная проверка.",
+                expense,
+                correlation_id,
+                metrics,
+                reason="other",
+                explanation=(
+                    "Ответ модели не прошёл контракт "
+                    f"({last_contract_error or 'provider_error'}); нужна ручная проверка."
+                ),
             )
 
         output = apply_post_llm_gate(

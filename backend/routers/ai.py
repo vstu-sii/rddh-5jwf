@@ -26,11 +26,13 @@ import inspect
 import os
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable
+from typing import Any
 from uuid import UUID
 
+from baseline import BaselinePipeline, Category, ExpenseInput
 from fastapi import (
     APIRouter,
     Depends,
@@ -45,8 +47,6 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
-
-from baseline import BaselinePipeline, Category, ExpenseInput
 
 router = APIRouter()
 bearer_scheme = HTTPBearer(
@@ -66,6 +66,7 @@ MODEL_TIMEOUT_SECONDS = float(os.getenv("AI_MODEL_TIMEOUT_SECONDS", "45"))
 # ---------------------------------------------------------------------------
 # Request contract — mirrors components.schemas in api/openapi.yaml
 # ---------------------------------------------------------------------------
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -139,11 +140,10 @@ class CategorizationRequest(StrictModel):
     allowed_categories: list[AllowedCategory] = Field(min_length=1, max_length=100)
 
 
-
-
 # ---------------------------------------------------------------------------
 # Response contract — mirrors OpenAPI examples and schemas
 # ---------------------------------------------------------------------------
+
 
 class CategorizationResult(StrictModel):
     merchant_canonical: str | None = Field(max_length=512)
@@ -202,6 +202,7 @@ class ReadinessResponse(StrictModel):
 # ---------------------------------------------------------------------------
 # Authentication contract
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class AuthContext:
@@ -264,6 +265,7 @@ async def get_auth_context(
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _get_correlation_id(value: str | None) -> str:
     if value is None:
         return f"corr_{uuid.uuid4().hex}"
@@ -311,16 +313,12 @@ def _to_pipeline_input(
     # for categorization and are intentionally not passed to the model.
     merchant_text = body.merchant.raw
     if body.merchant.parsed_candidate:
-        merchant_text = (
-            f"{body.merchant.raw}; parsed_candidate={body.merchant.parsed_candidate}"
-        )
+        merchant_text = f"{body.merchant.raw}; parsed_candidate={body.merchant.parsed_candidate}"
 
     flags = [flag.value for flag in body.context.quality_flags]
     flags.append(f"merchant_source:{body.merchant.source.value}")
     if body.merchant.extraction_confidence is not None:
-        flags.append(
-            f"merchant_extraction_confidence:{body.merchant.extraction_confidence:.3f}"
-        )
+        flags.append(f"merchant_extraction_confidence:{body.merchant.extraction_confidence:.3f}")
 
     descriptions = [item.description for item in body.items]
     if body.context.transaction_description:
@@ -335,9 +333,7 @@ def _to_pipeline_input(
         extraction_status=body.context.extraction_status.value,
         extraction_flags=tuple(flags),
         policy_version=body.policy_version,
-        is_mixed_basket=(
-            QualityFlag.mixed_basket_suspected in body.context.quality_flags
-        ),
+        is_mixed_basket=(QualityFlag.mixed_basket_suspected in body.context.quality_flags),
         has_receipt=True,
     )
 
@@ -349,9 +345,9 @@ def _to_pipeline_input(
             description=(
                 category.description
                 + (
-                    " Подкатегории: "
-                    + ", ".join(sub.name for sub in category.subcategories)
-                    if category.subcategories else ""
+                    " Подкатегории: " + ", ".join(sub.name for sub in category.subcategories)
+                    if category.subcategories
+                    else ""
                 )
             )[:512],
         )
@@ -381,7 +377,8 @@ def _build_response(
     if selected_category is not None and not needs_review and pipeline_result.subcategory:
         selected_subcategory = next(
             (
-                item for item in selected_category.subcategories
+                item
+                for item in selected_category.subcategories
                 if item.name == pipeline_result.subcategory
             ),
             None,
@@ -438,6 +435,7 @@ def _build_response(
 # Application-level error handlers — install explicitly on the host FastAPI app
 # ---------------------------------------------------------------------------
 
+
 async def request_validation_error_handler(
     request: Request,
     exc: RequestValidationError,
@@ -448,10 +446,12 @@ async def request_validation_error_handler(
         location = ".".join(
             str(part) for part in error.get("loc", ()) if part not in ("body", "query")
         )
-        details.append({
-            "field": location or "body",
-            "issue": str(error.get("type", "invalid")),
-        })
+        details.append(
+            {
+                "field": location or "body",
+                "issue": str(error.get("type", "invalid")),
+            }
+        )
     return JSONResponse(
         status_code=422,
         content=_error_body(
@@ -498,6 +498,7 @@ def install_ai_error_handlers(app: FastAPI) -> None:
 # Endpoints
 # ---------------------------------------------------------------------------
 
+
 @router.post(
     "/v1/ai/categorize",
     operation_id="categorizeExpense",
@@ -542,9 +543,7 @@ async def categorize_expense(
                 headers={"Retry-After": "1"},
             )
 
-    pipeline: BaselinePipeline | None = getattr(
-        request.app.state, "ai_pipeline", None
-    )
+    pipeline: BaselinePipeline | None = getattr(request.app.state, "ai_pipeline", None)
     if pipeline is None:
         raise HTTPException(status_code=503, detail="AI pipeline is not configured.")
 
@@ -563,7 +562,7 @@ async def categorize_expense(
             ),
             timeout=MODEL_TIMEOUT_SECONDS,
         )
-    except asyncio.TimeoutError as exc:
+    except TimeoutError as exc:
         raise HTTPException(status_code=504, detail="Model inference timed out.") from exc
     except Exception as exc:
         # Never expose provider exception messages, prompts, or stack traces.
@@ -597,9 +596,7 @@ async def liveness() -> LivenessResponse:
 )
 async def readiness(request: Request, response: Response) -> ReadinessResponse:
     pipeline = getattr(request.app.state, "ai_pipeline", None)
-    probe: Callable[[], Any] | None = getattr(
-        request.app.state, "model_readiness", None
-    )
+    probe: Callable[[], Any] | None = getattr(request.app.state, "model_readiness", None)
 
     loaded = False
     if pipeline is not None and probe is not None:
