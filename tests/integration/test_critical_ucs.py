@@ -152,8 +152,7 @@ def test_uc04_mixed_receipt_partial_reimbursement(client, employee, accountant, 
 
     with psycopg.connect(db, row_factory=dict_row) as conn:
         flags = conn.execute(
-            "SELECT is_reimbursable FROM expense_item "
-            "WHERE expense_id=%s ORDER BY id",
+            "SELECT is_reimbursable FROM expense_item WHERE expense_id=%s ORDER BY id",
             (expense_id,),
         ).fetchall()
     assert [f["is_reimbursable"] for f in flags] == [True, False]
