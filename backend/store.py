@@ -494,6 +494,30 @@ def complete(expense_id: int, body: dict, conn=Depends(connection)):
     if job["state"] == "done":
         return {"status": "already_done"}
     row = conn.execute("SELECT * FROM expense WHERE id=%s FOR UPDATE", (expense_id,)).fetchone()
+    fiscal_fn = (body.get("fiscal_fn") or "").strip() or None
+    fiscal_fd = (body.get("fiscal_fd") or "").strip() or None
+    fiscal_fp = (body.get("fiscal_fp") or "").strip() or None
+    if fiscal_fn and fiscal_fd and fiscal_fp:
+        # AT-21 / UC-06: дедупликация по фискальным реквизитам (ФН+ФД+ФП).
+        # Один и тот же чек, сфотографированный повторно (другой файл, те же
+        # реквизиты), не должен создавать второй расход.
+        dup = conn.execute(
+            "SELECT id FROM expense WHERE fiscal_fn=%s AND fiscal_fd=%s AND fiscal_fp=%s "
+            "AND duplicate_of IS NULL AND id <> %s",
+            (fiscal_fn, fiscal_fd, fiscal_fp, expense_id),
+        ).fetchone()
+        if dup:
+            conn.execute(
+                "UPDATE expense SET status='rejected', duplicate_of=%s, "
+                "rejection_reason=%s, updated_at=now() WHERE id=%s",
+                (dup["id"], f"Дубликат расхода #{dup['id']} (ФН+ФД+ФП)", expense_id),
+            )
+            conn.execute(
+                "UPDATE recognition_job SET state='done', lease_until=NULL WHERE expense_id=%s",
+                (expense_id,),
+            )
+            log(conn, expense_id, "processing", "rejected", comment="Дубликат по ФН+ФД+ФП")
+            return {"status": "duplicate", "duplicate_of": dup["id"]}
     category = conn.execute(
         "SELECT * FROM expense_category WHERE id=%s AND company_id=%s",
         (body.get("category_id"), row["company_id"]),
@@ -513,7 +537,7 @@ def complete(expense_id: int, body: dict, conn=Depends(connection)):
     conn.execute(
         "UPDATE expense SET status='recognized',merchant_raw=%s,amount_kopecks=%s,"
         "purchased_at=%s,category_id=%s,confidence=%s,needs_review=%s,review_reason=%s,merchant_id=%s,"
-        "updated_at=now() WHERE id=%s",
+        "fiscal_fn=%s,fiscal_fd=%s,fiscal_fp=%s,updated_at=now() WHERE id=%s",
         (
             body.get("merchant_raw"),
             body.get("amount_kopecks"),
@@ -523,6 +547,9 @@ def complete(expense_id: int, body: dict, conn=Depends(connection)):
             review,
             "; ".join(reasons) if review else None,
             merchant_id,
+            fiscal_fn,
+            fiscal_fd,
+            fiscal_fp,
             expense_id,
         ),
     )

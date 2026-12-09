@@ -63,7 +63,19 @@ async def categorize(body: Categorize):
                     span.set_attribute(
                         "gen_ai.request.model", os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
                     )
-                    span.set_attribute("gen_ai.prompt", json.dumps(messages, ensure_ascii=False))
+                    # В трейс не идёт текст документа: он содержит PII (ФИО, адрес,
+                    # последние цифры карты). Для отладки достаточно длины: её хватает,
+                    # чтобы отличить пустой OCR от обрезанного (AT-15).
+                    span.set_attribute(
+                        "gen_ai.prompt",
+                        json.dumps(
+                            {
+                                **prompt,
+                                "document_text": f"<скрыт: {len(body.document_text)} символов>",
+                            },
+                            ensure_ascii=False,
+                        ),
+                    )
                     span.set_attribute("retry.attempt", attempt)
                     try:
                         response = await client.post(
@@ -85,6 +97,7 @@ async def categorize(body: Categorize):
                             raw,
                             allowed_categories=set(body.categories),
                             document_texts=(body.document_text, body.merchant_raw),
+                            merchant_raw=body.merchant_raw,
                         )
                         usage = payload.get("usage") or {}
                         span.set_attribute(
@@ -96,9 +109,10 @@ async def categorize(body: Categorize):
                         return {
                             **decision.as_dict(),
                             "raw_response": raw,
-                            "merchant_canonical": json.loads(raw).get("merchant_canonical")
-                            if decision.accepted
-                            else None,
+                            # Продавец берётся из структурного поля документа,
+                            # а не из ответа модели (AT-04): расхождение уже
+                            # пометило решение needs_review на уровне валидации.
+                            "merchant_canonical": body.merchant_raw,
                             "llm_provider": "local",
                             "llm_model": os.getenv("LLM_MODEL", "qwen2.5:7b-instruct"),
                             "prompt_version": "delivery-categorize-v1",

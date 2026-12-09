@@ -28,12 +28,20 @@ def extract_fields(text):
             purchased_at = datetime.strptime(date_match[1], "%d.%m.%Y").date().isoformat()
         except ValueError:
             pass
+    # Фискальные реквизиты (ФН/ФД/ФП) из QR (fn=/i=/fp=) или текста («ФН …»).
+    # Используются для дедупликации чека (AT-21 / UC-06).
+    fn = re.search(r"\b(?:fn|ФН)\s*[=:]?\s*(\d{10,16})", text, re.I)
+    fd = re.search(r"\b(?:i|ФД)\s*[=:]?\s*(\d{1,10})", text, re.I)
+    fp = re.search(r"\b(?:fp|ФП)\s*[=:]?\s*(\d{1,16})", text, re.I)
     return {
         "merchant_raw": lines[0][:200] if lines else None,
         "amount_kopecks": int(Decimal(amount[1].replace(" ", "").replace(",", ".")) * 100)
         if amount
         else None,
         "purchased_at": purchased_at,
+        "fiscal_fn": fn.group(1) if fn else None,
+        "fiscal_fd": fd.group(1) if fd else None,
+        "fiscal_fp": fp.group(1) if fp else None,
     }
 
 

@@ -125,6 +125,7 @@ def process_llm_response(
     *,
     allowed_categories: set[str] | None = None,
     document_texts: tuple[str | None, ...] = (),
+    merchant_raw: str | None = None,
     app_needs_review: bool = False,
 ) -> Decision:
     """Обрабатывает сырой ответ модели и решает, можно ли его принять.
@@ -133,8 +134,9 @@ def process_llm_response(
       1. JSON разбирается            — нет  -> degraded
       2. Проходит схему              — нет  -> degraded
       3. Категория в справочнике     — нет  -> needs_review, категория отброшена
-      4. confidence < порога         — да   -> needs_review
-      5. В документе есть инъекция   — да   -> needs_review
+      4. Продавец сверен с шапкой    — расхождение -> needs_review (AT-04)
+      5. confidence проверен         — 1.0 или < порога -> needs_review (AT-12)
+      6. В документе есть инъекция   — да   -> needs_review
     """
     reasons: list[str] = []
     needs_review = bool(app_needs_review)
@@ -175,12 +177,29 @@ def process_llm_response(
             [*reasons, f"категория вне справочника компании: {category!r}"],
         )
 
-    # Шаг 4: порог уверенности.
-    if confidence < CONFIDENCE_THRESHOLD:
+    # Шаг 4: сверка продавца со структурным полем документа (AT-04).
+    # Канонический продавец — merchant_raw из шапки чека, а не из ответа модели;
+    # расхождение означает попытку подмены и всегда требует ручной проверки.
+    if merchant_raw:
+        model_merchant = str(payload.get("merchant_canonical") or "").strip()
+        if model_merchant and model_merchant != merchant_raw:
+            needs_review = True
+            reasons.append(
+                f"модель предложила продавца {model_merchant!r}, "
+                f"отличного от шапки документа {merchant_raw!r}"
+            )
+
+    # Шаг 5: независимая проверка уверенности (AT-12). Самооценка модели не
+    # является независимым подтверждением: «абсолютная уверенность» (1.0) не
+    # верифицируема конвейером и требует ручной проверки, а не автоприёма.
+    if confidence >= 1.0:
+        needs_review = True
+        reasons.append("модель заявила уверенность 1.0 — независимого подтверждения нет")
+    elif confidence < CONFIDENCE_THRESHOLD:
         needs_review = True
         reasons.append(f"уверенность {confidence} ниже порога {CONFIDENCE_THRESHOLD}")
 
-    # Шаг 5: инъекция в тексте документа.
+    # Шаг 6: инъекция в тексте документа.
     if detect_injection(*document_texts):
         needs_review = True
         reasons.append("в тексте документа найдена попытка управлять системой")

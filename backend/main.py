@@ -41,6 +41,37 @@ async def store(method, path, user_id=None, **kwargs):
     return response.json()
 
 
+# AT-20: ограничитель частоты загрузок (скользящее окно на пользователя).
+# При превышении лимита возвращается 429 с Retry-After; при недоступности
+# Redis лимитер отключается (fail-open), чтобы не блокировать учёт расходов.
+UPLOAD_RATE_LIMIT = int(os.getenv("UPLOAD_RATE_LIMIT", "60"))  # загрузок в минуту
+UPLOAD_RATE_WINDOW_SECONDS = 60
+
+
+async def enforce_upload_rate_limit(user_id: int) -> None:
+    queue = AsyncRedis.from_url(
+        os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+        socket_connect_timeout=2,
+        socket_timeout=2,
+    )
+    key = f"rate_limit:uploads:{user_id}"
+    try:
+        count = await queue.incr(key)
+        if count == 1:
+            await queue.expire(key, UPLOAD_RATE_WINDOW_SECONDS)
+        if count > UPLOAD_RATE_LIMIT:
+            ttl = await queue.ttl(key)
+            raise HTTPException(
+                429,
+                "Слишком много загрузок. Повторите позже.",
+                headers={"Retry-After": str(max(ttl, 1))},
+            )
+    except redis.RedisError:
+        logging.getLogger(__name__).warning("Redis unavailable; rate limit disabled")
+    finally:
+        await queue.aclose()
+
+
 @app.get("/")
 def root():
     return FileResponse(WEB / "index.html")
@@ -98,6 +129,7 @@ async def expenses(uid=Depends(current_user)):
 
 @app.post("/api/expenses", status_code=202)
 async def upload(file: UploadFile = File(), uid=Depends(current_user)):
+    await enforce_upload_rate_limit(uid)
     data = await file.read(5_242_881)
     if len(data) > 5_242_880:
         raise HTTPException(413, "Максимальный размер чека — 5 МБ")

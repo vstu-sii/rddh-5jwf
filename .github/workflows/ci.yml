@@ -63,9 +63,10 @@ jobs:
       - name: Install quality dependencies
         run: pip install jsonschema pyyaml
 
-      # Мини-срез с гейтом: красный гейт блокирует мёрж. Полный набор
-      # гоняется отдельным шагом и публикуется артефактом — он не нужен
-      # целиком, чтобы ответить на вопрос «не сломали ли мы качество».
+      # Полный набор — это гейт: критерий лабы 4 требует порогов на полном
+      # наборе, а не на выборке. Мини-срез оставлен первым, чтобы быстрый
+      # сигнал приходил раньше и падение было видно по шагу, а не по всему
+      # прогону.
       - name: Evals (PR subset, gate)
         run: |
           python scripts/quality/run_evals.py \
@@ -75,11 +76,13 @@ jobs:
             --gate \
             --report reports/evals-pr.json
 
-      - name: Evals (full set, report)
+      - name: Evals (полный набор, пороги)
         run: |
           python scripts/quality/run_evals.py \
             --dataset docs/quality/golden-dataset/v1.jsonl \
             --provider baseline \
+            --subset full \
+            --gate \
             --report reports/evals-full.json
 
       - name: Upload eval reports
@@ -125,6 +128,44 @@ jobs:
         env:
           PGPASSWORD: rddh
         run: psql -h localhost -U rddh -d rddh -v ON_ERROR_STOP=1 -f database/schema.sql
+
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rddh
+          POSTGRES_DB: rddh
+          # Эфемерный CI-контейнер: trust-аутентификация без пароля, чтобы
+          # не хранить учётные данные в workflow.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rddh"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: "host=localhost port=5432 dbname=rddh user=rddh"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # Критерий лабы 4 (Quality & Safety): критические UC покрыты
+      # интеграционными тестами против реального PostgreSQL. Тесты сами
+      # накатывают схему через migrate() и seed() и сверяют сценарии
+      # I-01..I-12 из docs/quality/test-plan.md.
+      - name: Integration tests (critical UCs)
+        run: pytest tests/integration -q
 
   build:
     runs-on: ubuntu-latest
