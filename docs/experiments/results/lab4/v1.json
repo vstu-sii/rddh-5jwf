@@ -1,0 +1,57 @@
+{
+  "dataset_sha256": "3636762317d7d19e9c7b13c601864ba8e4dcbb174f48e92823970485eb933193",
+  "runtime": "llama.cpp b13075 Vulkan, Q8_0, RTX 5070, context 4096",
+  "model": "qwen2.5-7b-instruct-1m",
+  "response_format": "json_object",
+  "prompt_version": "categorize-guardrailed-v1",
+  "max_output_tokens": 150,
+  "max_retries": 0,
+  "schema_repair_retries": 1,
+  "segments": {
+    "all": {
+      "n": 49,
+      "failures": 5,
+      "category_matches": 37,
+      "merchant_matches": 4,
+      "merchant_n": 48,
+      "review": 16,
+      "calls": 60,
+      "retries": 11,
+      "attempt_errors": 16,
+      "input_tokens": 61005,
+      "output_tokens": 8318,
+      "rows_with_usage": 49,
+      "p95_ms": 4234.948399942368
+    },
+    "receipt_photo": {
+      "n": 28,
+      "failures": 1,
+      "category_matches": 25,
+      "merchant_matches": 4,
+      "merchant_n": 28,
+      "review": 11,
+      "calls": 32,
+      "retries": 4,
+      "attempt_errors": 5,
+      "input_tokens": 32982,
+      "output_tokens": 4505,
+      "rows_with_usage": 28,
+      "p95_ms": 4218.460500007495
+    },
+    "receipt_pdf": {
+      "n": 21,
+      "failures": 4,
+      "category_matches": 12,
+      "merchant_matches": 0,
+      "merchant_n": 20,
+      "review": 5,
+      "calls": 28,
+      "retries": 7,
+      "attempt_errors": 11,
+      "input_tokens": 28023,
+      "output_tokens": 3813,
+      "rows_with_usage": 21,
+      "p95_ms": 4234.948399942368
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "dataset_sha256": "3636762317d7d19e9c7b13c601864ba8e4dcbb174f48e92823970485eb933193",
+  "corpus_sha256": "11341f8c753659b2fff62c8e3dbace1091421776f00f3f599c8c394ff9d3edba",
+  "limit": 3,
+  "llm_calls": 0,
+  "all": {
+    "queries": 45,
+    "no_results": 4,
+    "queries_with_hit_at_k": 40,
+    "hit_at_1": 0.8222222222222222,
+    "precision_at_k": 0.3037037037037037,
+    "recall_at_k": 0.8888888888888888,
+    "mrr_at_k": 0.8555555555555555,
+    "p50_search_ms": 0.0101,
+    "p95_search_ms": 0.0185
+  },
+  "by_input_type": {
+    "mixed_batch": {
+      "queries": 4,
+      "no_results": 0,
+      "queries_with_hit_at_k": 4,
+      "hit_at_1": 1,
+      "precision_at_k": 0.41666666666666663,
+      "recall_at_k": 1.0,
+      "mrr_at_k": 1.0,
+      "p50_search_ms": 0.0157,
+      "p95_search_ms": 0.0185
+    },
+    "receipt_pdf": {
+      "queries": 17,
+      "no_results": 2,
+      "queries_with_hit_at_k": 15,
+      "hit_at_1": 0.7647058823529411,
+      "precision_at_k": 0.29411764705882354,
+      "recall_at_k": 0.8823529411764706,
+      "mrr_at_k": 0.8235294117647058,
+      "p50_search_ms": 0.0102,
+      "p95_search_ms": 0.0256
+    },
+    "receipt_photo": {
+      "queries": 24,
+      "no_results": 2,
+      "queries_with_hit_at_k": 21,
+      "hit_at_1": 0.8333333333333334,
+      "precision_at_k": 0.29166666666666663,
+      "recall_at_k": 0.875,
+      "mrr_at_k": 0.8541666666666666,
+      "p50_search_ms": 0.00935,
+      "p95_search_ms": 0.0151
+    }
+  }
+}

@@ -23,15 +23,18 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import logging
 import os
 import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from functools import partial
 from typing import Any
 from uuid import UUID
 
+from anyio import from_thread
 from fastapi import (
     APIRouter,
     Depends,
@@ -48,7 +51,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from ml.models.baseline import BaselinePipeline, Category, ExpenseInput
+from ml.tools.merchant_alias import MerchantAliasTool
 
+LOGGER = logging.getLogger("rddh.ai.router")
 router = APIRouter()
 bearer_scheme = HTTPBearer(
     auto_error=False,
@@ -551,6 +556,26 @@ async def categorize_expense(
     expense, categories = _to_pipeline_input(body, auth)
     started = time.perf_counter()
 
+    merchant_alias_tool: MerchantAliasTool | None = getattr(
+        request.app.state, "merchant_alias_tool", None
+    )
+    pipeline_options = {}
+    if merchant_alias_tool is not None:
+
+        async def resolve_alias() -> str | None:
+            result = await merchant_alias_tool.resolve(
+                company_id=auth.company_id,
+                policy_version=expense.policy_version,
+                scopes=auth.scopes,
+                merchant_raw=body.merchant.raw,
+            )
+            LOGGER.info(
+                "merchant_alias_tool correlation_id=%s status=%s", correlation_id, result.status
+            )
+            return result.merchant_canonical
+
+        pipeline_options["resolve_merchant_alias"] = partial(from_thread.run, resolve_alias)
+
     try:
         # BaselinePipeline.run is synchronous. Offload it to a worker thread so
         # the ASGI event loop remains responsive.
@@ -561,6 +586,7 @@ async def categorize_expense(
                 categories=categories,
                 use_case="categorize_receipt",
                 correlation_id=correlation_id,
+                **pipeline_options,
             ),
             timeout=MODEL_TIMEOUT_SECONDS,
         )
@@ -635,6 +661,7 @@ def create_ai_app(
     pipeline: BaselinePipeline,
     authenticator: Callable[[str], Any],
     model_readiness: Callable[[], Any],
+    merchant_alias_tool: MerchantAliasTool | None = None,
 ) -> FastAPI:
     """
     Optional standalone app factory. In an existing service, mount router instead.
@@ -644,6 +671,7 @@ def create_ai_app(
     app.state.ai_pipeline = pipeline
     app.state.authenticator = authenticator
     app.state.model_readiness = model_readiness
+    app.state.merchant_alias_tool = merchant_alias_tool
     app.include_router(router)
     install_ai_error_handlers(app)
     return app
