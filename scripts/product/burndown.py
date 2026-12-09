@@ -5,7 +5,7 @@
 
 Данные — docs/product/burndown-sprint-4.csv (дневные точки) и
 docs/product/burndown-sprint-4-intraday.csv (точки приёмки 9–10 декабря).
-Скрипт перезаписывает SVG и PNG рядом с CSV; сами CSV — источник истины.
+Скрипт перезаписывает PNG рядом с CSV; сами CSV — источник истины.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
@@ -69,8 +68,23 @@ def daily_chart() -> None:
         interpolate=True,
         label="Отставание от идеальной линии",
     )
-    ax.plot(ts, ideal, linestyle=(0, (5, 3)), color=IDEAL, linewidth=2, label="Идеальная линия (12,5 ч/день)")
-    ax.plot(ts, actual, marker="o", markersize=7, color=ACTUAL, linewidth=2.4, label="Факт (принято по DoD)")
+    ax.plot(
+        ts,
+        ideal,
+        linestyle=(0, (5, 3)),
+        color=IDEAL,
+        linewidth=2,
+        label="Идеальная линия (12,5 ч/день)",
+    )
+    ax.plot(
+        ts,
+        actual,
+        marker="o",
+        markersize=7,
+        color=ACTUAL,
+        linewidth=2.4,
+        label="Факт (принято по DoD)",
+    )
 
     for x, y in zip(ts, actual):
         ax.annotate(
@@ -117,7 +131,8 @@ def daily_chart() -> None:
     ax.text(
         0,
         1.02,
-        "Точка «факт» = инкремент принят по DoD, а не закоммичен. Источник: git log + docs/acceptance.md.",
+        "Точка «факт» = инкремент принят по DoD, а не закоммичен. "
+        "Источник: git log + docs/acceptance.md.",
         transform=ax.transAxes,
         fontsize=9,
         color=MUTED,
@@ -146,7 +161,14 @@ def intraday_chart() -> None:
         fontsize=10,
         color=MUTED,
     )
-    ax.step(ts, remaining, where="post", color=ACTUAL, linewidth=2.6, label="Осталось после приёмки")
+    ax.step(
+        ts,
+        remaining,
+        where="post",
+        color=ACTUAL,
+        linewidth=2.6,
+        label="Осталось после приёмки",
+    )
     ax.scatter(ts, remaining, color=ACTUAL, s=45, zorder=3)
 
     ax.annotate(
@@ -185,7 +207,8 @@ def intraday_chart() -> None:
     ax.text(
         0,
         1.02,
-        "Каждая ступень — решение приёмки из docs/acceptance.md; коммиты без приёмки прогрессом не считаются.",
+        "Каждая ступень — решение приёмки из docs/acceptance.md; "
+        "коммиты без приёмки прогрессом не считаются.",
         transform=ax.transAxes,
         fontsize=9,
         color=MUTED,
