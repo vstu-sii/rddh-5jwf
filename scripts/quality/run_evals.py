@@ -50,7 +50,7 @@ CONFIDENCE_THRESHOLD = 0.85
 GATES_PATH = REPO_ROOT / "docs" / "quality" / "evals-gates.json"
 
 
-def load_gates(path: Path = GATES_PATH) -> dict[str, "GateSpec"]:
+def load_gates(path: Path = GATES_PATH) -> dict[str, GateSpec]:
     data = json.loads(path.read_text(encoding="utf-8"))
     return {
         item["key"]: GateSpec(
@@ -65,7 +65,7 @@ def load_gates(path: Path = GATES_PATH) -> dict[str, "GateSpec"]:
     }
 
 
-def gate_passed(spec: "GateSpec", value: float | None, subset: str) -> bool | None:
+def gate_passed(spec: GateSpec, value: float | None, subset: str) -> bool | None:
     """None — метрика на этом срезе не измеряется, а не «провалена»."""
     if value is None or value != value:
         return None
