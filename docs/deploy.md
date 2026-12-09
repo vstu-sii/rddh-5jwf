@@ -1,4 +1,97 @@
-# Обновление прототипа на проде
+# Выпуск Lab 4 и история деплоя Lab 3
+
+## Текущий способ: Compose, staging → production
+
+Публичный URL для Lab 3 разрешено пропустить преподавателем (сообщено владельцем
+9 декабря 2026). Инструкция Render ниже сохранена как история, выполнять её для
+текущей локальной приёмки не требуется. Платная инфраструктура не создавалась.
+Для Lab 4 подготовлен самостоятельный SSH/CD-контур; настоящий удалённый сервер
+пока не подключён, поэтому автоматический удалённый выпуск не заявлен выполненным.
+
+### Что делает workflow
+
+1. `Infrastructure` и обычный `CI` проверяют main. Deploy запускается после Infrastructure
+   и через GitHub API проверяет успех **обоих** workflows для того же SHA.
+2. SHA должен оставаться текущим main; PR/fork-код не получает deploy-секретов.
+3. Собираются app/OCR images с тегом SHA, архив с checksum и версия Compose-конфигурации.
+4. Один архив доставляется сначала на staging, затем на production. Пересборки на
+   сервере нет. Healthchecks и `/version` должны подтвердить выпуск.
+5. Неуспешный кандидат возвращает предыдущий успешный манифест. История меняется
+   только после успеха. Параллельные изменения защищены lock и Actions concurrency.
+
+`DEPLOY_ENABLED` по умолчанию отсутствует: workflow честно сообщает, что сервер не
+настроен. Локальная Infrastructure-приёмка при этом обязательна и продолжает работать.
+
+### Подготовить имеющийся Linux-хост
+
+Нужны SSH, Docker Engine и Compose 2.24.4+, Python 3.11 + venv, место под образы,
+PostgreSQL/S3/метрики и модель, если она запускается. У deploy-пользователя должны
+быть права на Docker и `/opt/rddh`; это привилегированный технический аккаунт.
+Хост, DNS и HTTPS настраивает владелец инфраструктуры. Скрипт их не покупает и не создаёт.
+
+Выполнить на хосте из проверенного checkout (используя выбранного deploy-пользователя):
+
+```bash
+sudo install -d -o "$USER" -m 750 /opt/rddh /opt/rddh/shared /opt/rddh/releases /opt/rddh/state
+python3 -m venv /opt/rddh/venv
+/opt/rddh/venv/bin/pip install python-dotenv==1.0.1
+/opt/rddh/venv/bin/python scripts/init_environment.py --environment staging --output /opt/rddh/shared/staging.env --port-offset 100
+/opt/rddh/venv/bin/python scripts/init_environment.py --environment prod --output /opt/rddh/shared/production.env --port-offset 200
+chmod 600 /opt/rddh/shared/*.env
+```
+
+На разных серверах также допустимы эти порты. Секреты env должны оставаться постоянными
+для существующей БД. Не пересоздавайте файл при каждом релизе. Профиль настоящей Qwen
+подготавливается отдельно по [environments.md](environments.md). Reverse proxy направляет
+HTTPS в loopback API нужного окружения; БД и сервисные токены наружу не публикуются.
+
+В GitHub Settings → Environments создать `staging`, `production`. В **каждом** окружении:
+
+| Secret | Откуда |
+| --- | --- |
+| `DEPLOY_HOST` | DNS/IP подготовленного сервера |
+| `DEPLOY_USER` | технический SSH-пользователь |
+| `DEPLOY_SSH_KEY` | приватный ключ отдельного deploy-аккаунта |
+| `DEPLOY_KNOWN_HOSTS` | проверенная запись host key SSH; fingerprint сверить с сервером |
+
+Парный публичный SSH-ключ добавить в `authorized_keys` сервера. Секреты приложения
+живут только в `/opt/rddh/shared`, их Actions не переносит. Требуется исходящий доступ
+хоста к image registry для инфраструктурных images; app/OCR приходят в архиве.
+Проверка SSH host key обязательна. Затем Repository variables: `DEPLOY_ENABLED=true`.
+Если нужна полностью автоматическая поставка, не включать ручное подтверждение
+production Environment; при его включении workflow будет ждать reviewer.
+
+После слияния этого workflow в main следующий merge запустит CD. Первый выпуск
+также доступен через Actions → Deploy → Run workflow → deploy (ветка main).
+Проверить `/version`, readiness, загрузку/решение/реестр и сохранить артефакты.
+До подключения хоста данный шаг остаётся незавершённой эксплуатационной активацией.
+
+### Откат одной командой
+
+На сервере, под deploy-пользователем:
+
+```bash
+bash /opt/rddh/current/scripts/remote_deploy.sh rollback production
+```
+
+Либо Actions → Deploy → Run workflow → rollback → production. Необходимы два успешных
+выпуска в истории. Откат использует прежний каталог Compose и image tags, сохраняет
+данные. Схема не понижается. Не удаляйте предыдущие каталоги/образы до окончания окна
+отката. При аварийном завершении самого deploy-процесса проверьте его отсутствие,
+состояние containers и stale `state/deployment.lock` перед ручным снятием lock.
+
+### Репетиция на локальном staging
+
+```bash
+python scripts/deploy_rehearsal.py
+```
+
+Требует запущенного staging и собранных `rddh-app:dev`, `rddh-ocr:dev`. Проверяет A → B →
+rollback A → ошибочный image → восстановление A, сохраняя созданный расход. A/B здесь —
+теги одного образа, проверка оркестрации, **не AI A/B-эксперимент**. Состояние хранится
+в `.piptmp/lab4-deployment-state/`, отчёт в `reports/lab4/deployment-rehearsal.json`.
+
+## Историческая инструкция Render (Lab 3)
 
 Существующий сервис: `rddh-hello-world`, URL: https://rddh-hello-world.onrender.com.
 По состоянию проверки 8 декабря 2026 его `/health` отвечает 200. Новый UI лабы 3

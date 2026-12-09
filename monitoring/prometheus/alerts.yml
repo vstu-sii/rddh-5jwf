@@ -1,0 +1,37 @@
+groups:
+  - name: rddh
+    rules:
+      - alert: RddhTokenBudgetWarning
+        expr: rddh_budget_utilization_ratio{kind="tokens"} >= 0.8
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "User daily token budget is at least 80% consumed or reserved"
+      - alert: RddhTokenBudgetCritical
+        expr: rddh_budget_utilization_ratio{kind="tokens"} >= 0.9
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Token budget degradation threshold reached"
+      - alert: RddhProviderUsageOverrun
+        expr: increase(rddh_guard_denials_total{reason="provider_usage_overrun"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Provider reported more tokens than reserved"
+      - alert: RddhServiceDown
+        expr: up{job="rddh"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "RDDH metrics endpoint is unavailable"
+      - alert: RddhWorkerStalled
+        expr: time() - rddh_worker_last_success_timestamp_seconds > 110
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Recognition worker heartbeat stalled"

@@ -15,9 +15,11 @@ from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis as AsyncRedis
 
 from backend.models import Confirmation, Decision, Login, MissingReceipt, RegistryPeriod
+from backend.observability import instrument
 from backend.security import current_user, service_headers, session
 
 app = FastAPI(title="RDDH — Учёт расходов", version="0.3.0")
+instrument(app, "api")
 WEB = Path(__file__).resolve().parents[1] / "frontend" / "app"
 
 
@@ -133,6 +135,7 @@ async def upload(file: UploadFile = File(), uid=Depends(current_user)):
     data = await file.read(5_242_881)
     if len(data) > 5_242_880:
         raise HTTPException(413, "Максимальный размер чека — 5 МБ")
+    await store("POST", "/limits/request", uid)
     row = await store(
         "POST", "/expenses", uid, files={"file": ("receipt", data, file.content_type)}
     )
@@ -152,6 +155,7 @@ async def upload(file: UploadFile = File(), uid=Depends(current_user)):
 
 @app.post("/api/expenses/no-receipt", status_code=201)
 async def no_receipt(body: MissingReceipt, uid=Depends(current_user)):
+    await store("POST", "/limits/request", uid)
     return await store("POST", "/expenses/no-receipt", uid, json=body.model_dump(mode="json"))
 
 
@@ -172,6 +176,7 @@ async def receipt(expense_id: int, uid=Depends(current_user)):
 
 @app.post("/api/expenses/{expense_id}/submit")
 async def submit(expense_id: int, body: Confirmation, uid=Depends(current_user)):
+    await store("POST", "/limits/request", uid)
     return await store(
         "POST", f"/expenses/{expense_id}/submit", uid, json=body.model_dump(mode="json")
     )
@@ -179,11 +184,13 @@ async def submit(expense_id: int, body: Confirmation, uid=Depends(current_user))
 
 @app.post("/api/expenses/{expense_id}/decision")
 async def decision(expense_id: int, body: Decision, uid=Depends(current_user)):
+    await store("POST", "/limits/request", uid)
     return await store("POST", f"/expenses/{expense_id}/decision", uid, json=body.model_dump())
 
 
 @app.post("/api/registries", status_code=201)
 async def create_registry(body: RegistryPeriod, uid=Depends(current_user)):
+    await store("POST", "/limits/request", uid)
     return await store("POST", "/registries", uid, json=body.model_dump(mode="json"))
 
 
@@ -226,3 +233,16 @@ async def registry_csv(registry_id: int, uid=Depends(current_user)):
 
 
 app.mount("/assets", StaticFiles(directory=WEB), name="assets")
+
+
+@app.get("/api/budget")
+async def budget(uid=Depends(current_user)):
+    return await store("GET", "/limits/status", uid)
+
+
+@app.get("/version")
+def version():
+    return {
+        "release": os.getenv("RELEASE_ID", "development"),
+        "environment": os.getenv("APP_ENV", "dev"),
+    }

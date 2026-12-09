@@ -2,12 +2,19 @@ name: rddh
 
 x-env: &env
   SERVICE_TOKEN: ${SERVICE_TOKEN:-local-internal-change-me}
+  APP_ENV: ${APP_ENV:-dev}
+  METRICS_PORT: "9100"
+  LOG_DIR: /var/log/rddh
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+  RELEASE_ID: ${RELEASE_ID:-development}
 
 x-app: &app
+  image: ${APP_IMAGE:-rddh-app:dev}
   build:
     context: .
     target: app
   restart: unless-stopped
+  volumes: [app-logs:/var/log/rddh]
   healthcheck:
     test: ["CMD", "python", "-c", "import urllib.request,os; r=urllib.request.Request('http://localhost:8080/health',headers={'X-Service-Token':os.environ['SERVICE_TOKEN']}); urllib.request.urlopen(r,timeout=4)"]
     interval: 10s
@@ -43,6 +50,7 @@ services:
     ports: ["${APP_PORT:-8000}:8000"]
     environment:
       <<: *env
+      SERVICE_NAME: api
       APP_ENV: ${APP_ENV:-dev}
       SESSION_SECRET: ${SESSION_SECRET:-local-session-change-me}
       EXPENSE_STORE_URL: http://expense_store:8080
@@ -65,12 +73,16 @@ services:
     command: ["uvicorn", "backend.store:app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
       <<: *env
+      SERVICE_NAME: expense_store
       APP_ENV: ${APP_ENV:-dev}
       DATABASE_URL: postgresql://${POSTGRES_USER:-rddh}:${POSTGRES_PASSWORD:-rddh}@expense_db:5432/${POSTGRES_DB:-rddh}
       S3_ENDPOINT: http://receipt-files:8333
       S3_BUCKET: ${S3_BUCKET:-receipts}
       EMPLOYEE_PASSWORD: ${EMPLOYEE_PASSWORD:-demo-password}
       ACCOUNTANT_PASSWORD: ${ACCOUNTANT_PASSWORD:-demo-password}
+      DAILY_REQUEST_LIMIT: ${DAILY_REQUEST_LIMIT:-200}
+      DAILY_LLM_REQUEST_LIMIT: ${DAILY_LLM_REQUEST_LIMIT:-200}
+      DAILY_TOKEN_LIMIT: ${DAILY_TOKEN_LIMIT:-100000}
     networks: [backend, data]
     depends_on:
       expense_db:
@@ -83,6 +95,7 @@ services:
     command: ["python", "-m", "backend.worker"]
     environment:
       <<: *env
+      SERVICE_NAME: recognition_worker
       EXPENSE_STORE_URL: http://expense_store:8080
       REDIS_URL: redis://task_queue:6379/0
       OCR_URL: http://ocr_service:8080
@@ -106,11 +119,13 @@ services:
 
   ocr_service:
     <<: *app
+    image: ${OCR_IMAGE:-rddh-ocr:dev}
     build:
       context: .
       target: ocr
     environment:
       <<: *env
+      SERVICE_NAME: ocr_service
     networks: [backend]
 
   llm_adapter:
@@ -118,10 +133,14 @@ services:
     command: ["uvicorn", "backend.llm_adapter:app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
       <<: *env
+      SERVICE_NAME: rddh-llm-adapter
+      EXPENSE_STORE_URL: http://expense_store:8080
       LLM_PROVIDER: ${LLM_PROVIDER:-local}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://llm_runtime:11434/v1}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b-instruct}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-150}
+      LLM_TRACE_CAPTURE_CONTENT: ${LLM_TRACE_CAPTURE_CONTENT:-0}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
     networks: [backend, egress]
     depends_on:
@@ -205,7 +224,7 @@ services:
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
     ports: ["127.0.0.1:${TRACING_PORT:-16686}:16686"]
-    networks: [egress]
+    networks: [egress, backend]
 
 networks:
   frontend:
@@ -220,3 +239,4 @@ volumes:
   redis-data:
   receipt-files:
   ollama-models:
+  app-logs:

@@ -1,0 +1,122 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [Infrastructure]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Deploy main or rollback selected environment
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      environment:
+        description: Environment for manual rollback
+        type: choice
+        options: [staging, production]
+        default: production
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: rddh-deployment
+  cancel-in-progress: false
+
+jobs:
+  deployment-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain deployment activation
+        env:
+          ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: |
+          if [ "$ENABLED" != true ]; then
+            echo 'Remote deployment is not configured. Local staging and rollback are checked by Infrastructure CI.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Lab 3 public URL was waived by the instructor; this does not claim a remote Lab 4 deploy.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  release:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.action == 'deploy'))
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.revision.outputs.sha }}
+    steps:
+      - name: Select tested revision
+        id: revision
+        env:
+          REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+          echo "sha=$REVISION" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.revision.outputs.sha }}
+          persist-credentials: false
+      - name: Require green CI for selected revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.revision.outputs.sha }}
+        run: python scripts/check_release_ci.py "$REVISION"
+      - name: Build immutable release images and archive
+        env:
+          REVISION: ${{ steps.revision.outputs.sha }}
+        run: |
+          docker build --target app -t "rddh-app:$REVISION" .
+          docker build --target ocr -t "rddh-ocr:$REVISION" .
+          mkdir bundle
+          docker save "rddh-app:$REVISION" "rddh-ocr:$REVISION" | gzip > bundle/images.tar.gz
+          (cd bundle && sha256sum images.tar.gz > images.sha256)
+          tar -czf bundle/config.tar.gz compose.yml compose.monitoring.yml compose.staging.yml compose.production.yml monitoring scripts/deploy.py scripts/remote_deploy.sh frontend/nginx.conf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: bundle/
+          retention-days: 1
+
+  staging:
+    needs: release
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: staging
+      revision: ${{ needs.release.outputs.sha }}
+    secrets: inherit
+
+  production:
+    needs: [release, staging]
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: production
+      revision: ${{ needs.release.outputs.sha }}
+    secrets: inherit
+
+  rollback:
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rollback previous successful release
+        env:
+          TARGET_HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET_USER: ${{ secrets.DEPLOY_USER }}
+          PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          test -n "$TARGET_HOST" && test -n "$TARGET_USER" && test -n "$PRIVATE_KEY" && test -n "$KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$PRIVATE_KEY" > ~/.ssh/rddh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/rddh
+          ssh -i ~/.ssh/rddh -o StrictHostKeyChecking=yes "$TARGET_USER@$TARGET_HOST" bash -s -- rollback "$TARGET" < scripts/remote_deploy.sh

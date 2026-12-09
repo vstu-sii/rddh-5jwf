@@ -43,6 +43,7 @@ Rel(recognition_worker, llm_adapter, "categorize(merchant, items, policy)", "HTT
 Rel(llm_adapter, llm_runtime, "Промпт со строгой JSON-схемой", "HTTP, OpenAI-compatible API")
 Rel(llm_adapter, cloud_llm, "Резервный вызов при деградации", "HTTPS")
 Rel(llm_adapter, tracing, "Spans каждого LLM-вызова", "OTLP HTTP")
+Rel(llm_adapter, expense_store, "Резервирует и учитывает бюджет пользователя до инференса", "HTTP, JSON")
 Rel(fns_adapter, fns_api, "Проверка чека", "HTTPS")
 
 Rel(expense_store, expense_db, "SQL", "PostgreSQL protocol")

@@ -4,9 +4,11 @@ import subprocess
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 
+from backend.observability import instrument
 from backend.security import internal
 
 app = FastAPI(title="RDDH OCR", dependencies=[Depends(internal)])
+instrument(app, "ocr_service")
 
 
 @app.get("/health")

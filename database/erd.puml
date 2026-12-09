@@ -170,6 +170,28 @@ entity recognition_job {
 }
 
 expense ||--o| recognition_job
+entity user_daily_usage {
+    * user_id : bigint <<PK, FK>>
+    * day : date <<PK>>
+    --
+    * requests : bigint
+    * model_requests : bigint
+    * tokens_charged : bigint
+    * tokens_reserved : bigint
+}
+entity llm_token_reservation {
+    * id : uuid <<PK>>
+    --
+    * user_id : bigint <<FK>>
+    * day : date <<FK>>
+    * reserved_tokens : bigint
+    charged_tokens : bigint
+    * state : text
+    * created_at : timestamptz
+    settled_at : timestamptz
+}
+app_user ||--o{ user_daily_usage
+user_daily_usage ||--o{ llm_token_reservation
 company ||--o{ app_user
 company ||--o{ expense_category
 company ||--o{ expense

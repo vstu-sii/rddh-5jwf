@@ -1,0 +1,25 @@
+{
+  "tenant_id": 5,
+  "concurrent_reservations": {
+    "attempts": 4,
+    "allowed": 1
+  },
+  "idempotent_settlement": true,
+  "request_limit_http": 429,
+  "read_access_after_limit": true,
+  "tenant_and_role_denials": true,
+  "other_user_budget_unaffected": true,
+  "token_limit_denied": true,
+  "model_request_limit_enforced": true,
+  "budget_persisted_after_restart": true,
+  "fallback_requires_review": true,
+  "exporters_up": 6,
+  "alerts_delivered": [
+    "RddhTokenBudgetCritical",
+    "RddhTokenBudgetWarning"
+  ],
+  "loki_limit_logs": true,
+  "jaeger_traces": true,
+  "grafana_dashboard": true,
+  "note": "Synthetic tenant usage triggers alerts; no real inference/cost is claimed"
+}

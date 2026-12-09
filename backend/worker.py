@@ -11,8 +11,10 @@ from decimal import Decimal
 
 import httpx
 import redis
+from opentelemetry.propagate import inject
 from pypdf import PdfReader
 
+from backend.observability import WORKER_TICK, configure, tracer
 from backend.security import service_headers
 
 logger = logging.getLogger(__name__)
@@ -92,6 +94,8 @@ def process(job, client):
                 "document_text": text,
                 "categories": [c["name"] for c in job["categories"]],
                 "expense_id": job["expense"]["id"],
+                "user_id": job["user_id"],
+                "company_id": job["company_id"],
             },
         )
         response.raise_for_status()
@@ -125,25 +129,31 @@ def process(job, client):
 
 
 def main():
-    logging.basicConfig(level=logging.INFO)
+    configure("recognition_worker")
+    WORKER_TICK.labels("recognition_worker").set(time.time())
     queue = redis.Redis.from_url(
         os.getenv("REDIS_URL", "redis://task_queue:6379/0"),
         socket_connect_timeout=2,
         socket_timeout=6,
     )
     store_url = os.getenv("EXPENSE_STORE_URL", "http://expense_store:8080")
-    with httpx.Client(timeout=85, headers=service_headers()) as client:
+    with httpx.Client(
+        timeout=85,
+        headers=service_headers(),
+        event_hooks={"request": [lambda request: inject(request.headers)]},
+    ) as client:
         while True:
             try:
                 response = client.post(store_url + "/jobs/claim")
                 response.raise_for_status()
                 job = response.json()
                 if job:
-                    result = process(job, client)
-                    response = client.post(
-                        f"{store_url}/jobs/{job['expense']['id']}/complete", json=result
-                    )
-                    response.raise_for_status()
+                    with tracer().start_as_current_span("recognize.expense"):
+                        result = process(job, client)
+                        response = client.post(
+                            f"{store_url}/jobs/{job['expense']['id']}/complete", json=result
+                        )
+                        response.raise_for_status()
                 else:
                     try:
                         queue.brpop("recognition:wakeup", timeout=3)
@@ -151,6 +161,7 @@ def main():
                         time.sleep(3)
                 with open("/tmp/rddh-worker-heartbeat", "w") as heartbeat:
                     heartbeat.write(str(time.time()))
+                WORKER_TICK.labels("recognition_worker").set(time.time())
             except Exception:
                 logger.exception("Job failed; durable lease will retry")
                 time.sleep(3)

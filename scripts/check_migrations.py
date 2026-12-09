@@ -25,6 +25,6 @@ migrate()
 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
     versions = conn.execute("SELECT count(*) FROM schema_migration").fetchone()[0]
     preserved = conn.execute("SELECT name FROM company").fetchone()[0]
-    assert versions == 2
+    assert versions == 4
     assert preserved == "Migration acceptance"
 print(json.dumps({"fresh_database": True, "versions": versions, "rerun_preserved_data": True}))
