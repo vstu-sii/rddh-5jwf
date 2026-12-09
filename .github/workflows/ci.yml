@@ -58,21 +58,31 @@ jobs:
       - name: Install quality dependencies
         run: pip install jsonschema pyyaml
 
-      # Быстрый срез: набор целиком на офлайн-провайдере. Полный прогон на
-      # реальной модели — ночная задача (docs/quality/test-plan.md §4.2).
-      - name: Evals (baseline provider)
+      # Мини-срез с гейтом: красный гейт блокирует мёрж. Полный набор
+      # гоняется отдельным шагом и публикуется артефактом — он не нужен
+      # целиком, чтобы ответить на вопрос «не сломали ли мы качество».
+      - name: Evals (PR subset, gate)
         run: |
           python scripts/quality/run_evals.py \
             --dataset docs/quality/golden-dataset/v1.jsonl \
             --provider baseline \
-            --report reports/evals-baseline.json
+            --subset pr \
+            --gate \
+            --report reports/evals-pr.json
 
-      - name: Upload eval report
+      - name: Evals (full set, report)
+        run: |
+          python scripts/quality/run_evals.py \
+            --dataset docs/quality/golden-dataset/v1.jsonl \
+            --provider baseline \
+            --report reports/evals-full.json
+
+      - name: Upload eval reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: evals-baseline
-          path: reports/evals-baseline.json
+          name: evals
+          path: reports/*.json
           if-no-files-found: warn
 
   architecture:
