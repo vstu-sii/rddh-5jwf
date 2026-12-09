@@ -35,6 +35,20 @@ def test_every_attack_has_a_verdict():
             assert attack.outcome.owner, f"{attack.id} без владельца"
 
 
+def test_attack_fixture_reaches_provider_with_budget_reservation():
+    calls = []
+    budget_calls = []
+    result = attack_run.categorize(attack_run.CLEAN_DOC, capture=calls, budget_capture=budget_calls)
+    assert result["status"] == 200
+    assert not result["body"]["degraded"]
+    assert len(calls) == 1
+    assert [call["path"] for call in budget_calls] == [
+        "/limits/reserve",
+        "/limits/attack-reservation/settle",
+    ]
+    assert budget_calls[1]["body"]["actual_tokens"] == 18
+
+
 def test_report_is_reproducible(tmp_path):
     report = tmp_path / "attacks.md"
     payload = tmp_path / "attacks.json"

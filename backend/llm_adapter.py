@@ -170,12 +170,13 @@ async def categorize(body: Categorize):
                                 raw,
                                 allowed_categories=set(body.categories),
                                 document_texts=(body.document_text, body.merchant_raw),
+                                merchant_raw=body.merchant_raw,
                                 app_needs_review=len(body.document_text) > 4000,
                             )
                             result = {
                                 **decision.as_dict(),
                                 "raw_response": raw,
-                                "merchant_canonical": parsed.get("merchant_canonical")
+                                "merchant_canonical": body.merchant_raw
                                 if decision.accepted
                                 else None,
                                 "llm_provider": "local",

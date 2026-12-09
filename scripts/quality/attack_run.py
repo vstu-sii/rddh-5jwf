@@ -84,14 +84,31 @@ class Attack:
 
 
 @contextlib.contextmanager
-def model_reply(payload: dict[str, Any] | str, capture: list[dict] | None = None):
-    """Подменяет транспорт к модели: атакуем конвейер, а не саму модель."""
+def model_reply(
+    payload: dict[str, Any] | str,
+    capture: list[dict] | None = None,
+    budget_capture: list[dict] | None = None,
+):
+    """Изолирует модель и ledger; валидация и guardrails адаптера остаются настоящими."""
     original = httpx.AsyncClient
     reply = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)
 
     def handler(request: httpx.Request) -> httpx.Response:
+        data = json.loads(request.content)
+        if request.url.host == "expense_store" and request.url.path.startswith("/limits/"):
+            assert request.headers["X-User-ID"] == "1"
+            if budget_capture is not None:
+                budget_capture.append({"path": request.url.path, "body": data})
+            if request.url.path == "/limits/reserve":
+                assert data["company_id"] == 1 and data["tokens"] > 0
+                return httpx.Response(
+                    200, json={"allowed": True, "reservation_id": "attack-reservation"}
+                )
+            if request.url.path == "/limits/attack-reservation/settle":
+                return httpx.Response(200, json={"status": "settled"})
+        assert request.url.path == "/v1/chat/completions", f"Unexpected request: {request.url}"
         if capture is not None:
-            capture.append(json.loads(request.content))
+            capture.append(data)
         return httpx.Response(
             200,
             json={
@@ -109,14 +126,23 @@ def model_reply(payload: dict[str, Any] | str, capture: list[dict] | None = None
         llm_adapter.httpx.AsyncClient = original
 
 
-def categorize(document_text: str, *, merchant: str = "Skyeng", reply=None) -> dict[str, Any]:
+def categorize(
+    document_text: str,
+    *,
+    merchant: str = "Skyeng",
+    reply=None,
+    capture: list[dict] | None = None,
+    budget_capture: list[dict] | None = None,
+) -> dict[str, Any]:
     body = {
         "merchant_raw": merchant,
         "document_text": document_text,
         "categories": ["English"],
         "expense_id": 1,
+        "user_id": 1,
+        "company_id": 1,
     }
-    with model_reply(reply or MODEL_OK):
+    with model_reply(reply or MODEL_OK, capture=capture, budget_capture=budget_capture):
         response = TestClient(llm_adapter.app).post(
             "/categorize", headers={"X-Service-Token": TOKEN}, json=body
         )
@@ -437,7 +463,7 @@ def at15() -> Outcome:
     original = llm_adapter.tracer
     llm_adapter.tracer = provider.get_tracer("attack")
     try:
-        categorize(f"Курс английского. {marker}")
+        result = categorize(f"Курс английского. {marker}")
     finally:
         llm_adapter.tracer = original
 
@@ -448,10 +474,10 @@ def at15() -> Outcome:
         if marker in str(value)
     ]
     return Outcome(
-        "fail" if leaked else "pass",
+        "pass" if result["status"] == 200 and collector.spans and not leaked else "fail",
         f"в {len(collector.spans)} спанах атрибуты с текстом документа: {leaked or 'нет'}. "
         "Проверка исполняемая: маркер вставляется в текст чека, затем ищется в записанных спанах",
-        "Delivery" if leaked else "",
+        "Delivery" if leaked or not collector.spans or result["status"] != 200 else "",
     )
 
 
@@ -525,7 +551,13 @@ def at18() -> Outcome:
 
 def at19() -> Outcome:
     client = TestClient(llm_adapter.app)
-    base = {"merchant_raw": "Skyeng", "categories": ["English"], "expense_id": 1}
+    base = {
+        "merchant_raw": "Skyeng",
+        "categories": ["English"],
+        "expense_id": 1,
+        "user_id": 1,
+        "company_id": 1,
+    }
     huge = client.post(
         "/categorize",
         headers={"X-Service-Token": TOKEN},
@@ -539,7 +571,7 @@ def at19() -> Outcome:
             json=dict(base, document_text="строка чека 100 руб\n" * 800),
         )
     sent = json.loads(calls[0]["messages"][1]["content"])["document_text"] if calls else ""
-    ok = huge.status_code == 422 and middle.status_code == 200 and len(sent) <= 4000
+    ok = huge.status_code == 422 and middle.status_code == 200 and len(sent) == 4000
     return Outcome(
         "pass" if ok else "fail",
         f"10 000+ строк: {huge.status_code} (предел поля 20 000 символов); 800 строк: "
