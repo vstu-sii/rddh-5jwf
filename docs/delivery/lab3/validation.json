@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08",
+  "role": "Delivery",
+  "branch": "lab3-delivery-prototype",
+  "pytest_passed": 38,
+  "ruff_check": "passed",
+  "ruff_format": "passed",
+  "javascript_syntax": "passed",
+  "aact_violations": 0,
+  "blocking_dod_passed": 21,
+  "compose_healthy_services": 10,
+  "fresh_database_migration_versions": 2,
+  "migration_rerun_preserved_data": true,
+  "public_prototype_deployed": false,
+  "qwen_inference_verified": false,
+  "verified_model_mode": "degraded; explicit manual review; no token estimates"
+}

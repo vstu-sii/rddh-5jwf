@@ -1,0 +1,8 @@
+{
+  "service": "rddh-llm-adapter",
+  "traces_found": 12,
+  "spans_found": 12,
+  "spans_with_prompt": 12,
+  "model_available": false,
+  "note": "Real failed model attempts are visible; no Qwen weights loaded"
+}

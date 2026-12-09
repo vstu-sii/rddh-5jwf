@@ -161,6 +161,15 @@ entity registry_item {
     exclusion_reason : text
 }
 
+entity recognition_job {
+    * expense_id : bigint <<PK, FK>>
+    --
+    * state : text
+    lease_until : timestamptz
+    * created_at : timestamptz
+}
+
+expense ||--o| recognition_job
 company ||--o{ app_user
 company ||--o{ expense_category
 company ||--o{ expense

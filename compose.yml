@@ -1,0 +1,222 @@
+name: rddh
+
+x-env: &env
+  SERVICE_TOKEN: ${SERVICE_TOKEN:-local-internal-change-me}
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request,os; r=urllib.request.Request('http://localhost:8080/health',headers={'X-Service-Token':os.environ['SERVICE_TOKEN']}); urllib.request.urlopen(r,timeout=4)"]
+    interval: 10s
+    timeout: 5s
+    retries: 15
+    start_period: 20s
+
+x-web: &web
+  image: nginx:1.28-alpine
+  volumes:
+    - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  networks: [frontend]
+  depends_on:
+    api:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 10
+
+services:
+  employee_app:
+    <<: *web
+    ports: ["${EMPLOYEE_APP_PORT:-3000}:80"]
+  backoffice_web:
+    <<: *web
+    ports: ["${BACKOFFICE_PORT:-3001}:80"]
+
+  api:
+    <<: *app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["${APP_PORT:-8000}:8000"]
+    environment:
+      <<: *env
+      APP_ENV: ${APP_ENV:-dev}
+      SESSION_SECRET: ${SESSION_SECRET:-local-session-change-me}
+      EXPENSE_STORE_URL: http://expense_store:8080
+      REDIS_URL: redis://task_queue:6379/0
+    networks: [frontend, backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready',timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 15
+      start_period: 20s
+    depends_on:
+      expense_store:
+        condition: service_healthy
+      task_queue:
+        condition: service_healthy
+
+  expense_store:
+    <<: *app
+    command: ["uvicorn", "backend.store:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      <<: *env
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rddh}:${POSTGRES_PASSWORD:-rddh}@expense_db:5432/${POSTGRES_DB:-rddh}
+      S3_ENDPOINT: http://receipt-files:8333
+      S3_BUCKET: ${S3_BUCKET:-receipts}
+      EMPLOYEE_PASSWORD: ${EMPLOYEE_PASSWORD:-demo-password}
+      ACCOUNTANT_PASSWORD: ${ACCOUNTANT_PASSWORD:-demo-password}
+    networks: [backend, data]
+    depends_on:
+      expense_db:
+        condition: service_healthy
+      receipt_files:
+        condition: service_healthy
+
+  recognition_worker:
+    <<: *app
+    command: ["python", "-m", "backend.worker"]
+    environment:
+      <<: *env
+      EXPENSE_STORE_URL: http://expense_store:8080
+      REDIS_URL: redis://task_queue:6379/0
+      OCR_URL: http://ocr_service:8080
+      LLM_ADAPTER_URL: http://llm_adapter:8080
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.path.getmtime('/tmp/rddh-worker-heartbeat')<110"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    depends_on:
+      expense_store:
+        condition: service_healthy
+      task_queue:
+        condition: service_healthy
+      ocr_service:
+        condition: service_healthy
+      llm_adapter:
+        condition: service_healthy
+
+  ocr_service:
+    <<: *app
+    build:
+      context: .
+      target: ocr
+    environment:
+      <<: *env
+    networks: [backend]
+
+  llm_adapter:
+    <<: *app
+    command: ["uvicorn", "backend.llm_adapter:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      <<: *env
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://llm_runtime:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b-instruct}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    networks: [backend, egress]
+    depends_on:
+      tracing:
+        condition: service_started
+
+  llm_runtime:
+    image: ollama/ollama:0.40.4
+    profiles: [local-llm]
+    volumes: [ollama-models:/root/.ollama]
+    networks: [egress]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  model_init:
+    image: ollama/ollama:0.40.4
+    profiles: [local-llm]
+    entrypoint: ["/bin/ollama"]
+    command: ["pull", "${LLM_MODEL:-qwen2.5:7b-instruct}"]
+    environment:
+      OLLAMA_HOST: http://llm_runtime:11434
+    networks: [egress]
+    depends_on:
+      llm_runtime:
+        condition: service_healthy
+
+  # ФНС не вызывается до появления выданного токена; не входит в критический путь MVP.
+  fns_adapter:
+    image: python:3.11-slim
+    profiles: [fns-stub]
+    command: ["python", "/stubs/stub_server.py"]
+    volumes: ["./stubs:/stubs:ro"]
+    environment:
+      SERVICE_NAME: fns_adapter
+    networks: [backend, egress]
+
+  task_queue:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  expense_db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rddh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rddh}
+      POSTGRES_DB: ${POSTGRES_DB:-rddh}
+    volumes: [db-data:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  receipt_files:
+    image: chrislusf/seaweedfs:4.45
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-volume.max=8", "-master.volumeSizeLimitMB=100"]
+    volumes: [receipt-files:/data]
+    networks:
+      data:
+        aliases: [receipt-files]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  tracing:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["127.0.0.1:${TRACING_PORT:-16686}:16686"]
+    networks: [egress]
+
+networks:
+  frontend:
+  backend:
+    internal: true
+  data:
+    internal: true
+  egress:
+
+volumes:
+  db-data:
+  redis-data:
+  receipt-files:
+  ollama-models:

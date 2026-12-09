@@ -4,8 +4,15 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
+    healthCheckPath: /health/ready
     envVars:
       - key: APP_ENV
         value: prod
-      - key: LLM_API_KEY
-        value: stub
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SERVICE_TOKEN
+        sync: false
+      - key: EXPENSE_STORE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false

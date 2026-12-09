@@ -207,4 +207,13 @@ CREATE TABLE registry_item (
 CREATE UNIQUE INDEX registry_item_expense_included_uniq
     ON registry_item (expense_id) WHERE included;
 
+-- Лаба 3: durable outbox (migrations/0002_recognition_jobs.sql).
+CREATE TABLE recognition_job (
+    expense_id bigint PRIMARY KEY REFERENCES expense(id) ON DELETE CASCADE,
+    state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'running', 'done')),
+    lease_until timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX recognition_job_pending_idx ON recognition_job(state, lease_until);
+
 COMMIT;

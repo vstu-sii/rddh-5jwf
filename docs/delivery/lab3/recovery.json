@@ -1,0 +1,6 @@
+{
+  "expense_id": 15,
+  "redis_outage_recovered": true,
+  "store_restart_preserved_original": true,
+  "recognition_runs": 1
+}
