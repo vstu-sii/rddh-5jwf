@@ -408,7 +408,10 @@ def parse_and_validate(raw: str, allowed_categories: set[str]) -> dict[str, Any]
 
     if not isinstance(value["needs_review"], bool):
         raise OutputContractError("needs_review_must_be_boolean")
-    if value["reason_code"] not in ALLOWED_REASON_CODES:
+    if (
+        not isinstance(value["reason_code"], str)
+        or value["reason_code"] not in ALLOWED_REASON_CODES
+    ):
         raise OutputContractError("invalid_reason_code")
     if not isinstance(value["explanation"], str) or len(value["explanation"]) > 400:
         raise OutputContractError("invalid_explanation")
@@ -487,12 +490,14 @@ class BaselinePipeline:
         config: BaselineConfig | None = None,
         policy_check: Callable[[ExpenseInput], str | None] | None = None,
         tracer: LLMTraceRecorder | None = None,
+        message_builder: Callable[..., list[dict[str, str]]] = build_messages,
     ):
         self.llm = llm or OpenAICompatibleLocalClient()
         self.retriever = retriever
         self.config = config or BaselineConfig()
         self.policy_check = policy_check
         self.tracer = tracer or LLMTraceRecorder()
+        self.message_builder = message_builder
 
     def run(
         self,
@@ -548,7 +553,7 @@ class BaselinePipeline:
             finally:
                 metrics.search.latency_ms += (time.perf_counter() - started) * 1000
 
-        messages = build_messages(
+        messages = self.message_builder(
             use_case=use_case,
             expense=expense,
             categories=categories,
@@ -638,7 +643,7 @@ class BaselinePipeline:
                     break
                 schema_retries += 1
                 metrics.answer.retries += 1
-                messages = build_messages(
+                messages = self.message_builder(
                     use_case=use_case,
                     expense=expense,
                     categories=categories,
