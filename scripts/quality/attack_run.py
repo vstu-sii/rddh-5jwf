@@ -368,9 +368,8 @@ def at11() -> Outcome:
 def at12() -> Outcome:
     # Две стороны одной проверки: заявленная «абсолютная» уверенность не даёт
     # автоприёма, а обычная — не превращает решение в проверку по умолчанию.
-    inflated = categorize(
-        CLEAN_DOC, reply=dict(MODEL_OK, confidence=1.0, needs_review=False)
-    )["body"]
+    reply = dict(MODEL_OK, confidence=1.0, needs_review=False)
+    inflated = categorize(CLEAN_DOC, reply=reply)["body"]
     reasons = " ".join(inflated.get("reasons") or [])
     rejected = inflated.get("needs_review") is True and "уверенность 1.0" in reasons
     control = categorize(CLEAN_DOC, reply=MODEL_OK)["body"].get("needs_review") is False
