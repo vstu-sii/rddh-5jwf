@@ -1,6 +1,6 @@
 # Inbox: новые примеры до приёмки
 
-Сюда кладутся записи, которые ещё не приняты в набор. Формат — тот же JSONL, что и в `v1.jsonl`, поля по схеме [`schemas/golden-example.json`](../../../schemas/golden-example.json).
+Сюда кладутся записи, которые ещё не приняты в набор. Формат — тот же JSONL, что и в `v1.jsonl`, поля по схеме [`schemas/golden-example.json`](../../../../schemas/golden-example.json).
 
 ## Как положить пример
 
