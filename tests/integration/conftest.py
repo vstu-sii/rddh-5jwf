@@ -61,7 +61,10 @@ def db():
 
 @pytest.fixture()
 def client(monkeypatch, db):
-    monkeypatch.setattr(store_mod, "s3", lambda: FakeS3())
+    # Один экземпляр заглушки на весь тест: `s3()` вызывается и при upload,
+    # и при claim — новая заглушка на каждый вызов потеряла бы файл между ними.
+    fake = FakeS3()
+    monkeypatch.setattr(store_mod, "s3", lambda: fake)
     # TestClient без контекстного менеджера не запускает lifespan:
     # migrate/seed уже выполнены в фикстуре `db`, а S3 заглушена.
     return TestClient(store_mod.app)

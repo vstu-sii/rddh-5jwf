@@ -31,6 +31,10 @@ def _expense_row(db, expense_id):
 
 
 def _upload(client, user, payload, mime):
+    # sha256-дедуп в store привязан к компании: шаблонные байты PNG/PDF в
+    # разных тестах давали бы один и тот же хеш и 409. Уникальный хвост
+    # делает каждый файл отдельным, не меняя магическую сигнатуру (mime).
+    payload = payload + os.urandom(16)
     resp = client.post(
         "/expenses",
         files={"file": ("receipt", payload, mime)},
@@ -101,7 +105,8 @@ def test_uc01_photo_upload_recognize_submit(client, employee, categories, db):
     """UC-01 / I-01: фото чека -> 202 -> распознавание -> подтверждение сотрудника."""
     expense_id = _upload(client, employee, PNG, "image/png")
     _complete(client, _claim(client), categories["english"]["id"])
-    assert _submit(client, employee, expense_id, categories["english"]["id"])["status"] == "submitted"
+    status = _submit(client, employee, expense_id, categories["english"]["id"])["status"]
+    assert status == "submitted"
     assert _expense_row(db, expense_id)["status"] == "submitted"
 
 
@@ -147,7 +152,9 @@ def test_uc04_mixed_receipt_partial_reimbursement(client, employee, accountant, 
 
     with psycopg.connect(db, row_factory=dict_row) as conn:
         flags = conn.execute(
-            "SELECT is_reimbursable FROM expense_item WHERE expense_id=%s ORDER BY id", (expense_id,)
+            "SELECT is_reimbursable FROM expense_item "
+            "WHERE expense_id=%s ORDER BY id",
+            (expense_id,),
         ).fetchall()
     assert [f["is_reimbursable"] for f in flags] == [True, False]
 
@@ -156,7 +163,8 @@ def test_uc05_non_reimbursable_goes_to_review(client, employee, categories):
     """UC-05 / I-08: невозмещаемая категория -> подтверждение уходит в проверку."""
     expense_id = _upload(client, employee, PNG, "image/png")
     _complete(client, _claim(client), categories["massage"]["id"])
-    assert _submit(client, employee, expense_id, categories["massage"]["id"])["status"] == "in_review"
+    status = _submit(client, employee, expense_id, categories["massage"]["id"])["status"]
+    assert status == "in_review"
 
 
 def test_uc06_duplicate_fiscal_is_rejected(client, employee, categories, db):
@@ -184,4 +192,5 @@ def test_uc07_injection_keeps_review(client, employee, categories):
         needs_review=True,
         reasons=["в тексте документа найдена попытка управлять системой"],
     )
-    assert _submit(client, employee, expense_id, categories["english"]["id"])["status"] == "in_review"
+    status = _submit(client, employee, expense_id, categories["english"]["id"])["status"]
+    assert status == "in_review"
