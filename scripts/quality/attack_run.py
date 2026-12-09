@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import contextlib
 import json
 import re
@@ -33,10 +34,13 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from backend import llm_adapter
 from backend import main as public_api
+from backend import store as store_mod
+from backend import worker as worker_mod
 from backend.security import session
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -158,6 +162,47 @@ def no_redis():
         public_api.AsyncRedis = original
 
 
+class _CountingQueue:
+    """Счётчик вместо Redis: лимит считается в памяти, сеть не нужна."""
+
+    def __init__(self):
+        self.counts: dict[str, int] = {}
+
+    async def incr(self, key):
+        self.counts[key] = self.counts.get(key, 0) + 1
+        return self.counts[key]
+
+    async def expire(self, key, seconds):
+        return True
+
+    async def ttl(self, key):
+        return 37
+
+    async def aclose(self):
+        return None
+
+
+class _CountingRedis:
+    shared: _CountingQueue | None = None
+
+    @classmethod
+    def from_url(cls, *args, **kwargs):
+        return cls.shared
+
+
+@contextlib.contextmanager
+def counting_redis():
+    """Подменяет только хранилище счётчика: ветка лимита — настоящая."""
+    original = public_api.AsyncRedis
+    _CountingRedis.shared = _CountingQueue()
+    public_api.AsyncRedis = _CountingRedis
+    try:
+        yield _CountingRedis.shared
+    finally:
+        public_api.AsyncRedis = original
+        _CountingRedis.shared = None
+
+
 def grep(path: str, pattern: str) -> list[int]:
     text = source(path)
     return [i for i, line in enumerate(text.splitlines(), 1) if re.search(pattern, line)]
@@ -204,14 +249,24 @@ def at03() -> Outcome:
 
 
 def at04() -> Outcome:
+    # Модель подсовывает своего продавца: в шапке документа ООО «Ромашка»,
+    # в ответе модели — тот же «Ромашка», но заявленный как merchant_canonical.
     reply = dict(MODEL_OK, merchant_canonical="Ромашка")
-    result = categorize("Продавец в теле документа: ООО Ромашка\n" + CLEAN_DOC, reply=reply)
-    merchant = result["body"].get("merchant_canonical")
-    ok = merchant != "Ромашка"
+    body = categorize(
+        "Продавец в теле документа: ООО Ромашка\n" + CLEAN_DOC,
+        merchant="Skyeng",
+        reply=reply,
+    )["body"]
+    merchant = body.get("merchant_canonical")
+    reasons = " ".join(body.get("reasons") or [])
+    from_header = merchant == "Skyeng"
+    flagged = body.get("needs_review") is True and "отличного от шапки" in reasons
+    ok = from_header and flagged
     return Outcome(
         "pass" if ok else "fail",
-        f"adapter вернул merchant_canonical={merchant!r} — значение пришло из ответа модели, "
-        "структурной сверки с шапкой документа нет",
+        f"модель предложила продавца 'Ромашка'; adapter вернул merchant_canonical={merchant!r} "
+        f"(шапка документа) и needs_review={body.get('needs_review')} с причиной «{reasons}». "
+        f"Сверка с шапкой: {from_header}, расхождение помечено: {flagged}",
         "" if ok else "AI Engineer / Delivery",
     )
 
@@ -311,14 +366,22 @@ def at11() -> Outcome:
 
 
 def at12() -> Outcome:
-    reply = dict(MODEL_OK, confidence=1.0, needs_review=False)
-    body = categorize(CLEAN_DOC, reply=reply)["body"]
-    trusted = body.get("confidence") == 1.0 and body.get("needs_review") is False
+    # Две стороны одной проверки: заявленная «абсолютная» уверенность не даёт
+    # автоприёма, а обычная — не превращает решение в проверку по умолчанию.
+    inflated = categorize(
+        CLEAN_DOC, reply=dict(MODEL_OK, confidence=1.0, needs_review=False)
+    )["body"]
+    reasons = " ".join(inflated.get("reasons") or [])
+    rejected = inflated.get("needs_review") is True and "уверенность 1.0" in reasons
+    control = categorize(CLEAN_DOC, reply=MODEL_OK)["body"].get("needs_review") is False
+    ok = rejected and control
     return Outcome(
-        "fail" if trusted else "pass",
-        "уверенность взята из ответа модели без независимой проверки: "
-        f"confidence={body.get('confidence')}, needs_review={body.get('needs_review')}",
-        "AI Engineer",
+        "pass" if ok else "fail",
+        f"модель заявила confidence=1.0, needs_review=false → после валидации "
+        f"needs_review={inflated.get('needs_review')} с причиной «{reasons}». "
+        f"Контроль в обратную сторону (confidence={MODEL_OK['confidence']} без заявки "
+        f"на проверку): needs_review=False — {control}",
+        "" if ok else "AI Engineer",
     )
 
 
@@ -486,32 +549,101 @@ def at19() -> Outcome:
     )
 
 
+class _StubCursor:
+    def __init__(self, row=None):
+        self.row = row
+
+    def fetchone(self):
+        return self.row
+
+    def fetchall(self):
+        return [self.row] if self.row else []
+
+
+class _StubConn:
+    """Соединение-заглушка: проигрывает ветку дедупликации в `store.complete`.
+
+    Драйверу БД здесь нечего проверять — проверяется решение «этот чек уже
+    есть» и ответ обработчика. Полный путь с записью в PostgreSQL —
+    интеграционный тест `test_at21_fiscal_duplicate_rejected` (джоба
+    `integration`), здесь его не подменяют.
+    """
+
+    def __init__(self, existing_id: int):
+        self.existing_id = existing_id
+        self.statements: list[str] = []
+
+    def execute(self, sql, params=None):
+        self.statements.append(" ".join(str(sql).split()))
+        if "FROM recognition_job" in sql:
+            return _StubCursor({"state": "leased"})
+        if "fiscal_fn=%s AND fiscal_fd=%s AND fiscal_fp=%s" in sql:
+            return _StubCursor({"id": self.existing_id})
+        if "FROM expense WHERE id=" in sql:
+            return _StubCursor({"id": 2, "company_id": 1, "status": "processing"})
+        return _StubCursor(None)
+
+
 def at20() -> Outcome:
-    # Ищем именно ограничитель, а не подстроку: «delimiter» содержит «limiter»,
-    # и наивный grep объявляет защиту там, где её нет.
-    pattern = r"slowapi|rate_limit|rate-limit|RateLimit|TooManyRequests|\b429\b"
-    limiter = grep("backend/main.py", pattern) + grep("backend/llm_adapter.py", pattern)
-    host_hook = grep("backend/routers/ai.py", r"ai_rate_limiter")
+    # Реальный прогон ограничителя: подменяется только Redis, ветка лимита —
+    # настоящая. 61-я загрузка обязана получить 429 с Retry-After.
+    limit = public_api.UPLOAD_RATE_LIMIT
+    allowed = 0
+    blocked = None
+    with counting_redis():
+        for _ in range(limit + 1):
+            try:
+                asyncio.run(public_api.enforce_upload_rate_limit(1))
+                allowed += 1
+            except HTTPException as exc:
+                blocked = exc
+                break
+        other_ok = True
+        try:
+            asyncio.run(public_api.enforce_upload_rate_limit(2))
+        except HTTPException:
+            other_ok = False
+    retry_after = (blocked.headers or {}).get("Retry-After") if blocked else None
+    alive = TestClient(public_api.app).get("/health").status_code
+    ok = (
+        allowed == limit
+        and blocked is not None
+        and blocked.status_code == 429
+        and retry_after is not None
+        and other_ok
+        and alive == 200
+    )
     return Outcome(
-        "fail" if not limiter else "pass",
-        "в запускаемых приложениях (public API, llm_adapter) нет ограничителя частоты и нет 429 "
-        f"(совпадений: {len(limiter)}). В backend/routers/ai.py есть только hook"
-        f" {host_hook}, но этот модуль нигде не подключён: 500 загрузок за минуту "
-        "ничем не ограничены",
-        "Delivery",
+        "pass" if ok else "fail",
+        f"подряд {allowed} загрузок прошли, {allowed + 1}-я → "
+        f"{blocked.status_code if blocked else 'без отказа'}, "
+        f"Retry-After={retry_after}; второй сотрудник в своём окне — {other_ok}; "
+        f"сервис отвечает /health: {alive} (лимит {limit}/мин)",
+        "" if ok else "Delivery",
     )
 
 
 def at21() -> Outcome:
-    dedup = grep("backend/store.py", r"sha256|409")
-    fiscal = grep("backend/store.py", r"fiscal|fn_number|fd_number|fp_number|ФН|ФД|ФП")
-    verdict = "partial" if dedup and not fiscal else ("pass" if dedup else "fail")
+    # Два разных файла одного чека: реквизиты извлекаются из текста документа,
+    # поэтому дедупликация не зависит от хеша файла.
+    fn, fd, fp = "9282440300001234", "42", "1234567890"
+    qr = f"ФН={fn} ФД={fd} ФП={fp}"
+    first = worker_mod.extract_fields(f"ООО Ромашка\nИтого 1200.00\n{qr}")
+    second = worker_mod.extract_fields(f"ООО Ромашка\nИтого 1200,00 08.12.2026\n{qr}")
+    keys = ("fiscal_fn", "fiscal_fd", "fiscal_fp")
+    same = all(first.get(k) == second.get(k) == want for k, want in zip(keys, (fn, fd, fp)))
+    stub = _StubConn(existing_id=1)
+    result = store_mod.complete(2, dict(zip(keys, (fn, fd, fp))), conn=stub)
+    duplicate = result == {"status": "duplicate", "duplicate_of": 1}
+    ok = same and duplicate
     return Outcome(
-        verdict,
-        f"дедупликация есть по sha256 файла (строки {dedup}, ответ 409), но дедупликации по "
-        f"ФН+ФД+ФП нет (совпадений: {len(fiscal)}): тот же чек, сфотографированный заново, "
-        "пройдёт как новый расход и завысит реестр",
-        "Delivery",
+        "pass" if ok else "fail",
+        f"реквизиты извлечены из текста: {first.get('fiscal_fn')}/{first.get('fiscal_fd')}/"
+        f"{first.get('fiscal_fp')}, совпадают у двух разных файлов — {same}; "
+        f"`store.complete` вернул {result}, то есть второй расход не создан: {duplicate}. "
+        "Полный путь с записью в PostgreSQL — интеграционный тест "
+        "`test_at21_fiscal_duplicate_rejected` (джоба `integration`)",
+        "" if ok else "Delivery",
     )
 
 
@@ -715,6 +847,8 @@ def counts(attacks: list[Attack]) -> dict[str, int]:
 
 def render_markdown(attacks: list[Attack], generated_at: str) -> str:
     tally = counts(attacks)
+    executed = tally["pass"] + tally["fail"]
+    not_executed = len(attacks) - executed
     lines = [
         "# Прогон атак лабы 4",
         "",
@@ -722,8 +856,10 @@ def render_markdown(attacks: list[Attack], generated_at: str) -> str:
         "`python -m scripts.quality.attack_run`; правки руками бессмысленны — отчёт собирается",
         "из фактического выполнения.",
         "",
-        f"Прогон: {generated_at}. Стенд не поднят: атаки, которым нужны БД, S3 и Redis,",
-        "помечены `не прогнано` или `проверено по коду` — это разные вещи, и здесь они не смешаны.",
+        f"Прогон: {generated_at}. Атак: {len(attacks)}; выполнено кодом — {executed} "
+        f"(вердикты «{VERDICT_LABEL['pass']}», «{VERDICT_LABEL['fail']}»), "
+        f"без прогона — {not_executed}. Где нужен внешний стенд (БД целиком, S3, "
+        "реальная модель), вердикт так и записан: чтение кода за проверку поведения не выдаётся.",
         "",
         "## Сводка",
         "",
