@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-labelledby="t d">
+  <title id="t">Качество: эвристика против модели на общих метриках</title>
+  <desc id="d">Столбцы: lab3 baseline (офлайн-эвристика, 45 записей) и прогон Qwen2.5-7B-Instruct (49 оценок). Пунктир — цель из success-criteria.md.</desc>
+  <rect width="900" height="440" fill="#ffffff"/>
+
+  <text x="40" y="34" font-family="system-ui, sans-serif" font-size="17" font-weight="600" fill="#111827">Качество: эвристика против модели</text>
+  <text x="40" y="55" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">Обе серии сняты 8–9 декабря 2026. Пунктир — цель из success-criteria.md.</text>
+
+  <!-- подписи оси Y -->
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#6b7280" text-anchor="end">
+    <text x="76" y="344">0</text>
+    <text x="76" y="279">0,25</text>
+    <text x="76" y="214">0,50</text>
+    <text x="76" y="149">0,75</text>
+    <text x="76" y="84">1,00</text>
+  </g>
+
+  <!-- сетка -->
+  <g stroke="#e5e7eb" stroke-width="1">
+    <line x1="90" y1="340" x2="860" y2="340"/>
+    <line x1="90" y1="275" x2="860" y2="275"/>
+    <line x1="90" y1="210" x2="860" y2="210"/>
+    <line x1="90" y1="145" x2="860" y2="145"/>
+    <line x1="90" y1="80" x2="860" y2="80"/>
+  </g>
+
+  <!-- группа 1: category_top1, цель 0.8 -->
+  <rect x="158" y="126.2" width="56" height="213.8" rx="3" fill="#9ca3af"/>
+  <rect x="226" y="121.4" width="56" height="218.6" rx="3" fill="#2563eb"/>
+  <line x1="150" y1="132" x2="290" y2="132" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#111827" text-anchor="middle">
+    <text x="186" y="119">0,82</text>
+    <text x="254" y="114">0,84</text>
+  </g>
+
+  <!-- группа 2: merchant_norm, цель 0.9 -->
+  <rect x="413" y="137.8" width="56" height="202.2" rx="3" fill="#9ca3af"/>
+  <rect x="481" y="316.4" width="56" height="23.6" rx="3" fill="#2563eb"/>
+  <line x1="405" y1="106" x2="545" y2="106" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#111827" text-anchor="middle">
+    <text x="441" y="130">0,78</text>
+    <text x="509" y="309">0,09</text>
+  </g>
+
+  <!-- группа 3: review_flag, цель 0.95 -->
+  <rect x="668" y="126.2" width="56" height="213.8" rx="3" fill="#9ca3af"/>
+  <rect x="736" y="275" width="56" height="65" rx="3" fill="#2563eb"/>
+  <line x1="660" y1="93" x2="800" y2="93" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#111827" text-anchor="middle">
+    <text x="696" y="119">0,82</text>
+    <text x="764" y="268">0,25</text>
+  </g>
+
+  <!-- подписи групп -->
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#111827" text-anchor="middle">
+    <text x="220" y="362">category_top1 (NS-02)</text>
+    <text x="475" y="362">merchant_norm (SC-04)</text>
+    <text x="730" y="362">review_flag (SC-11)</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">
+    <text x="220" y="379">цель ≥ 0,80</text>
+    <text x="475" y="379">цель ≥ 0,90</text>
+    <text x="730" y="379">цель ≥ 0,95</text>
+  </g>
+
+  <!-- легенда -->
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#111827">
+    <rect x="604" y="18" width="12" height="12" rx="2" fill="#9ca3af"/>
+    <text x="622" y="28">эвристика, 45 записей</text>
+    <rect x="604" y="38" width="12" height="12" rx="2" fill="#2563eb"/>
+    <text x="622" y="48">Qwen2.5-7B, 49 оценок</text>
+    <line x1="604" y1="64" x2="616" y2="64" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="622" y="68">цель из success-criteria.md</text>
+  </g>
+
+  <text x="40" y="418" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">Источник: docs/quality/eval-report-1.md, docs/quality/evals/lab3-baseline-full.json</text>
+</svg>
