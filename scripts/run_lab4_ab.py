@@ -9,16 +9,17 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from ml.models.answer_cache import AnswerCache
 from ml.models.baseline import (
     BaselineConfig,
     BaselinePipeline,
     Category,
     ExpenseInput,
 )
-from ml.prompts_v2 import VERSION, build_v2_messages
+from ml.prompts_v2 import COMPACT_VERSION, VERSION, build_compact_messages, build_v2_messages
 
 DATASET = Path("docs/quality/golden-dataset/v1.jsonl")
-VARIANTS = ("v1", "v2")
+VARIANTS = ("v1", "v2", "compact")
 
 
 def expand_batch(row):
@@ -129,6 +130,11 @@ def build_pipeline(variant):
     config = BaselineConfig(max_retries=0)
     if variant == "v1":
         return BaselinePipeline(config=config)
+    if variant == "compact":
+        config.prompt_version = COMPACT_VERSION
+        return BaselinePipeline(
+            config=config, message_builder=build_compact_messages, answer_cache=AnswerCache()
+        )
     config.prompt_version = VERSION
     return BaselinePipeline(config=config, message_builder=build_v2_messages)
 
@@ -146,6 +152,7 @@ def summarize(rows):
             "merchant_n": sum(r["merchant_match"] is not None for r in subset),
             "review": sum(r["review"] for r in subset),
             "calls": sum(r["calls"] for r in subset),
+            "cache_hits": sum(r["cache_hits"] for r in subset),
             "retries": sum(r["retries"] for r in subset),
             "attempt_errors": sum(r["errors"] for r in subset),
             "input_tokens": sum(r["input_tokens"] or 0 for r in subset),
@@ -162,9 +169,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--output", type=Path, default=Path("docs/experiments/results/lab4"))
-    parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=VARIANTS)
+    parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=("v1", "v2"))
+    parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--runtime", default="unspecified")
     args = parser.parse_args()
+    if args.passes < 1:
+        parser.error("--passes must be positive")
     cases = load_cases(args.dataset)
     labels = defaultdict(set)
     for row in cases:
@@ -174,10 +184,16 @@ def main():
     for variant in args.variants:
         pipeline = build_pipeline(variant)
         rows = []
-        for index, row in enumerate(cases, 1):
-            rows.append(run_case(pipeline, row, allowed[str(row["meta"]["company_id"])]))
-            if index % 10 == 0 or index == len(cases):
-                print(f"{variant}: {index}/{len(cases)}", flush=True)
+        for repeat in range(1, args.passes + 1):
+            for index, row in enumerate(cases, 1):
+                rows.append(
+                    {
+                        "pass": repeat,
+                        **run_case(pipeline, row, allowed[str(row["meta"]["company_id"])]),
+                    }
+                )
+                if index % 10 == 0 or index == len(cases):
+                    print(f"{variant} pass {repeat}: {index}/{len(cases)}", flush=True)
         pipeline.tracer.flush()
         if not any(row["input_tokens"] is not None for row in rows):
             raise RuntimeError(
@@ -197,6 +213,10 @@ def main():
             "max_retries": pipeline.config.max_retries,
             "schema_repair_retries": pipeline.config.schema_repair_retries,
             "segments": summarize(rows),
+            "passes": {
+                repeat: summarize([row for row in rows if row["pass"] == repeat])
+                for repeat in range(1, args.passes + 1)
+            },
         }
         (args.output / f"{variant}.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
