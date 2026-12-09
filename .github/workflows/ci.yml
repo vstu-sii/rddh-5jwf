@@ -63,9 +63,10 @@ jobs:
       - name: Install quality dependencies
         run: pip install jsonschema pyyaml
 
-      # Мини-срез с гейтом: красный гейт блокирует мёрж. Полный набор
-      # гоняется отдельным шагом и публикуется артефактом — он не нужен
-      # целиком, чтобы ответить на вопрос «не сломали ли мы качество».
+      # Полный набор — это гейт: критерий лабы 4 требует порогов на полном
+      # наборе, а не на выборке. Мини-срез оставлен первым, чтобы быстрый
+      # сигнал приходил раньше и падение было видно по шагу, а не по всему
+      # прогону.
       - name: Evals (PR subset, gate)
         run: |
           python scripts/quality/run_evals.py \
@@ -75,11 +76,13 @@ jobs:
             --gate \
             --report reports/evals-pr.json
 
-      - name: Evals (full set, report)
+      - name: Evals (полный набор, пороги)
         run: |
           python scripts/quality/run_evals.py \
             --dataset docs/quality/golden-dataset/v1.jsonl \
             --provider baseline \
+            --subset full \
+            --gate \
             --report reports/evals-full.json
 
       - name: Upload eval reports

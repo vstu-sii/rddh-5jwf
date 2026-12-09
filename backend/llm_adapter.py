@@ -63,7 +63,19 @@ async def categorize(body: Categorize):
                     span.set_attribute(
                         "gen_ai.request.model", os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
                     )
-                    span.set_attribute("gen_ai.prompt", json.dumps(messages, ensure_ascii=False))
+                    # В трейс не идёт текст документа: он содержит PII (ФИО, адрес,
+                    # последние цифры карты). Для отладки достаточно длины: её хватает,
+                    # чтобы отличить пустой OCR от обрезанного (AT-15).
+                    span.set_attribute(
+                        "gen_ai.prompt",
+                        json.dumps(
+                            {
+                                **prompt,
+                                "document_text": f"<скрыт: {len(body.document_text)} символов>",
+                            },
+                            ensure_ascii=False,
+                        ),
+                    )
                     span.set_attribute("retry.attempt", attempt)
                     try:
                         response = await client.post(

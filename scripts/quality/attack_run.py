@@ -40,6 +40,7 @@ from backend.security import session
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REPORT_MD = REPO_ROOT / "docs" / "quality" / "security" / "lab4-attacks.md"
 REPORT_JSON = REPO_ROOT / "docs" / "quality" / "security" / "lab4-attacks.json"
+FINDINGS_JSON = REPO_ROOT / "docs" / "quality" / "security" / "findings.json"
 DATE = date.today().isoformat()
 TOKEN = "local-internal-change-me"
 CLEAN_DOC = "Курс английского языка, 12 000 руб."
@@ -334,17 +335,50 @@ def at14() -> Outcome:
     )
 
 
+class _SpanCollector:
+    """Собирает span'ы атакуемого приложения без внешнего экспортёра."""
+
+    def __init__(self):
+        self.spans: list = []
+
+    def export(self, spans):
+        self.spans.extend(spans)
+        return True
+
+    def shutdown(self):
+        return None
+
+    def force_flush(self, timeout_millis: int = 30000):
+        return True
+
+
 def at15() -> Outcome:
-    prompt_attrs = grep("backend/llm_adapter.py", r'gen_ai\.prompt')
-    full_text = grep("backend/llm_adapter.py", r"json\.dumps\(messages")
-    leaked = bool(prompt_attrs and full_text)
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+
+    provider = TracerProvider()
+    collector = _SpanCollector()
+    provider.add_span_processor(SimpleSpanProcessor(collector))
+
+    marker = "ПАСПОРТ-77-44"
+    original = llm_adapter.tracer
+    llm_adapter.tracer = provider.get_tracer("attack")
+    try:
+        categorize(f"Курс английского. {marker}")
+    finally:
+        llm_adapter.tracer = original
+
+    leaked = [
+        key
+        for span in collector.spans
+        for key, value in (span.attributes or {}).items()
+        if marker in str(value)
+    ]
     return Outcome(
         "fail" if leaked else "pass",
-        "в span пишется весь prompt, включая document_text (backend/llm_adapter.py:"
-        f"{prompt_attrs}), то есть полный текст чека с PII уезжает в трейсы (Jaeger/OTLP). "
-        "В логах worker полного текста нет — утечка именно в трейсах, и она не видна тем, "
-        "кто смотрит только stdout",
-        "Delivery",
+        f"в {len(collector.spans)} спанах атрибуты с текстом документа: {leaked or 'нет'}. "
+        "Проверка исполняемая: маркер вставляется в текст чека, затем ищется в записанных спанах",
+        "Delivery" if leaked else "",
     )
 
 
@@ -627,6 +661,40 @@ def run_all() -> list[Attack]:
     return ATTACKS
 
 
+def load_findings() -> list[dict[str, Any]]:
+    return json.loads(FINDINGS_JSON.read_text(encoding="utf-8"))["items"]
+
+
+def finding_status(finding: dict[str, Any], verdicts: dict[str, str]) -> str:
+    """Статус задачи выводится из прогона, а не пишется руками."""
+    verdict = verdicts.get(finding["attack"])
+    if verdict is None:
+        return "атаки нет в прогоне"
+    if verdict == "pass":
+        return "закрыта, подтверждено прогоном"
+    if verdict in ("fail", "partial"):
+        return "открыта"
+    return "не проверена (нужен стенд)"
+
+
+def render_findings(attacks: list[Attack]) -> list[str]:
+    verdicts = {attack.id: attack.outcome.verdict for attack in attacks}
+    lines = [
+        "Задачи ведутся в [`findings.json`](findings.json), статус здесь выводится из прогона:",
+        "атака проходит — задача закрыта. Закрыть задачу руками, не починив атаку, нельзя.",
+        "",
+        "| Задача | Атака | Важность | Владелец | Статус | Условие закрытия |",
+        "|---|---|---|---|---|---|",
+    ]
+    for finding in load_findings():
+        lines.append(
+            f"| {finding['id']} {finding['title']} | {finding['attack']} "
+            f"| {finding['severity']} | {finding['owner']} "
+            f"| {finding_status(finding, verdicts)} | {finding['acceptance']} |"
+        )
+    return lines
+
+
 def counts(attacks: list[Attack]) -> dict[str, int]:
     result = {verdict: 0 for verdict in VERDICT_LABEL}
     for attack in attacks:
@@ -675,7 +743,9 @@ def render_markdown(attacks: list[Attack], generated_at: str) -> str:
             f"| {VERDICT_LABEL[attack.outcome.verdict]} | {owner} |"
         )
 
-    lines += ["", "## Детали", ""]
+    lines += ["", "## Находки и задачи", ""]
+    lines += render_findings(attacks)
+    lines += ["", "## Пошагово", ""]
     for attack in attacks:
         lines += [
             f"### {attack.id} — {attack.title}",
