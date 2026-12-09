@@ -1,0 +1,14 @@
+# Use with compose.yml + compose.monitoring.yml. The base image/code/topology are identical.
+# Separate Compose project, secrets, ports and named volumes isolate the environment.
+services:
+  api:
+    ports: !override ["127.0.0.1:${APP_PORT:-8100}:8000"]
+    environment:
+      APP_ENV: staging
+  expense_store:
+    environment:
+      APP_ENV: staging
+  employee_app:
+    ports: !override ["127.0.0.1:${EMPLOYEE_APP_PORT:-3100}:80"]
+  backoffice_web:
+    ports: !override ["127.0.0.1:${BACKOFFICE_PORT:-3101}:80"]

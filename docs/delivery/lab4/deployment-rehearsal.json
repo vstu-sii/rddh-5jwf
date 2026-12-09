@@ -1,0 +1,11 @@
+{
+  "environment": "staging",
+  "releases_deployed": [
+    "lab4-a",
+    "lab4-b"
+  ],
+  "rollback_to": "lab4-a",
+  "failed_candidate_restored": true,
+  "expense_rows_preserved": 5,
+  "note": "Two tags of one verified image exercise orchestration; no remote host used"
+}

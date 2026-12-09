@@ -1,0 +1,35 @@
+rule_files: [alerts.yml]
+evaluation_interval: 10s
+tests:
+  - interval: 10s
+    input_series:
+      - series: 'rddh_budget_utilization_ratio{kind="tokens"}'
+        values: '0.95x8'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: RddhTokenBudgetCritical
+        exp_alerts:
+          - exp_labels:
+              kind: tokens
+              severity: critical
+            exp_annotations:
+              summary: "Token budget degradation threshold reached"
+      - eval_time: 30s
+        alertname: RddhTokenBudgetWarning
+        exp_alerts:
+          - exp_labels:
+              kind: tokens
+              severity: warning
+            exp_annotations:
+              summary: "User daily token budget is at least 80% consumed or reserved"
+  - interval: 10s
+    input_series:
+      - series: 'rddh_budget_utilization_ratio{kind="tokens"}'
+        values: '0.1x8'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: RddhTokenBudgetCritical
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: RddhTokenBudgetWarning
+        exp_alerts: []

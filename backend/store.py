@@ -13,8 +13,11 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from backend.guards.policy import require_role
+from backend.limits import ledger
 from backend.migrate import migrate
 from backend.models import Confirmation, Decision, Login, MissingReceipt, RegistryPeriod
+from backend.observability import BUDGET_RATIO, RESERVED, event, instrument
 from backend.security import check_password, internal, password_hash, setting
 
 
@@ -78,6 +81,7 @@ def seed():
 
 @asynccontextmanager
 async def lifespan(app):
+    ledger.policy()
     migrate()
     seed()
     try:
@@ -89,6 +93,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="RDDH Expense Store", lifespan=lifespan, dependencies=[Depends(internal)])
+instrument(app, "expense_store")
 
 
 def actor(conn=Depends(connection), x_user_id: int = Header()) -> dict:
@@ -102,8 +107,7 @@ def actor(conn=Depends(connection), x_user_id: int = Header()) -> dict:
 
 
 def accountant(user):
-    if user["role"] != "accountant":
-        raise HTTPException(403, "Доступно только бухгалтеру")
+    require_role(user, "accountant", "accounting")
 
 
 def expense(conn, expense_id, user, lock=False):
@@ -196,8 +200,7 @@ def detail(expense_id: int, user=Depends(actor), conn=Depends(connection)):
 
 @app.post("/expenses", status_code=202)
 def upload(file: UploadFile = File(), user=Depends(actor), conn=Depends(connection)):
-    if user["role"] != "employee":
-        raise HTTPException(403, "Загрузку выполняет сотрудник")
+    require_role(user, "employee", "upload")
     data = file.file.read(5_242_881)
     if len(data) > 5_242_880:
         raise HTTPException(413, "Максимальный размер чека — 5 МБ")
@@ -252,8 +255,7 @@ def upload(file: UploadFile = File(), user=Depends(actor), conn=Depends(connecti
 
 @app.post("/expenses/no-receipt", status_code=201)
 def no_receipt(body: MissingReceipt, user=Depends(actor), conn=Depends(connection)):
-    if user["role"] != "employee":
-        raise HTTPException(403, "Доступно сотруднику")
+    require_role(user, "employee", "no_receipt")
     row = conn.execute(
         "INSERT INTO expense(company_id,employee_id,status,no_receipt,amount_kopecks,"
         "purchased_at,employee_comment) VALUES (%s,%s,'no_receipt',true,%s,%s,%s) RETURNING *",
@@ -481,7 +483,69 @@ def claim(conn=Depends(connection)):
         "mime_type": f["mime_type"],
         "data": base64.b64encode(data).decode(),
         "categories": cats,
+        "user_id": e["employee_id"],
+        "company_id": e["company_id"],
     }
+
+
+@app.post("/limits/request")
+def request_budget(user=Depends(actor), conn=Depends(connection)):
+    return ledger.consume_request(conn, user)
+
+
+@app.get("/limits/status")
+def budget_status(user=Depends(actor), conn=Depends(connection)):
+    return {**ledger.account(conn, user["id"]), **ledger.policy()}
+
+
+@app.post("/limits/reserve")
+def reserve_budget(body: dict, user=Depends(actor), conn=Depends(connection)):
+    if body.get("company_id") != user["company_id"]:
+        raise HTTPException(403, "Budget tenant mismatch")
+    requested = body.get("tokens")
+    if type(requested) is not int or not 1 <= requested <= 10_000_000:
+        raise HTTPException(422, "Invalid token reservation")
+    return ledger.reserve(conn, user, requested)
+
+
+@app.post("/limits/{reservation_id}/settle")
+def settle_budget(
+    reservation_id: uuid.UUID, body: dict, user=Depends(actor), conn=Depends(connection)
+):
+    owner = conn.execute(
+        "SELECT user_id FROM llm_token_reservation WHERE id=%s", (reservation_id,)
+    ).fetchone()
+    if not owner or owner["user_id"] != user["id"]:
+        raise HTTPException(404, "Reservation not found")
+    actual = body.get("actual_tokens")
+    if actual is not None and (type(actual) is not int or not 0 <= actual <= 10_000_000):
+        raise HTTPException(422, "Invalid actual token usage")
+    return ledger.settle(conn, reservation_id, actual)
+
+
+def usage_metric(kind):
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+            row = conn.execute(
+                "SELECT coalesce(max(requests),0), "
+                "coalesce(max(tokens_charged+tokens_reserved),0),coalesce(sum(tokens_reserved),0), "
+                "coalesce(max(model_requests),0) "
+                "FROM user_daily_usage WHERE day=(now() AT TIME ZONE 'UTC')::date"
+            ).fetchone()
+        RESERVED.set(row[2])
+        column, limit = {
+            "requests": (0, "request_limit"),
+            "tokens": (1, "token_limit"),
+            "model_requests": (3, "model_request_limit"),
+        }[kind]
+        return float(row[column]) / ledger.policy()[limit]
+    except (psycopg.Error, KeyError):
+        event("expense_store", "metrics.database_unavailable")
+        return float("nan")
+
+
+for _kind in ("requests", "tokens", "model_requests"):
+    BUDGET_RATIO.labels(_kind).set_function(lambda kind=_kind: usage_metric(kind))
 
 
 @app.post("/jobs/{expense_id}/complete")

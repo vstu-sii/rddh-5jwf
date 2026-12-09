@@ -1,0 +1,51 @@
+name: Infrastructure
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install acceptance dependencies
+        run: pip install httpx==0.27.2 python-dotenv==1.0.1
+      - name: Initialize isolated staging secrets
+        run: python scripts/init_environment.py --environment staging --output .env.staging --port-offset 100
+      - name: Validate configurations
+        run: |
+          docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml config -q
+          python scripts/check_environment_parity.py
+          docker run --rm -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "$PWD/monitoring/prometheus:/tests:ro" --entrypoint promtool prom/prometheus:v3.7.3 test rules /tests/alerts.test.yml
+      - name: Start production-like staging
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml up -d --build --wait --wait-timeout 300
+      - name: Existing expense lifecycle through staging
+        run: |
+          set -a
+          source .env.staging
+          set +a
+          python scripts/smoke_prototype.py --url http://localhost:8100 --report reports/lab4/staging-lifecycle.json
+      - name: Limits, permissions, actual alerts, logs and traces
+        run: python scripts/infrastructure_smoke.py
+      - name: Deploy, rollback and failed-candidate recovery
+        run: python scripts/deploy_rehearsal.py
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-infrastructure
+          path: reports/lab4/
+          if-no-files-found: warn
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml logs --tail 80 --no-color
+      - name: Stop isolated CI environment
+        if: always()
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml down -v

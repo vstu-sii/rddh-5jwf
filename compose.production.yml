@@ -1,0 +1,13 @@
+# Same base as staging. Supply immutable APP_IMAGE/OCR_IMAGE and provisioned .env.
+services:
+  api:
+    ports: !override ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    environment:
+      APP_ENV: prod
+  expense_store:
+    environment:
+      APP_ENV: prod
+  employee_app:
+    ports: !override ["127.0.0.1:${EMPLOYEE_APP_PORT:-3000}:80"]
+  backoffice_web:
+    ports: !override ["127.0.0.1:${BACKOFFICE_PORT:-3001}:80"]

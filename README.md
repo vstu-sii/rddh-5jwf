@@ -129,6 +129,18 @@ python scripts/recovery_smoke.py
 Независимый запуск одного `uvicorn app.main:app` требует доступных `EXPENSE_STORE_URL`,
 `REDIS_URL` и совпадающего `SERVICE_TOKEN`.
 
+## Lab 4: инфраструктура Delivery
+
+Staging, мониторинг, лимиты и выпуск с откатом — [отчёт Lab 4](docs/delivery/lab4/README.md).
+Запуск с отдельными секретами и портами — [окружения](docs/environments.md),
+дашборд и алерты — [monitoring](monitoring/README.md), политика — [лимиты](docs/limits.md).
+CI `Infrastructure` проверяет эти функции на реальном Compose.
+
+`.github/workflows/deploy.yml` после включения `DEPLOY_ENABLED` и подготовки SSH-хоста
+доставляет одну проверенную ревизию через staging в production. Настройка и откат —
+[deploy.md](docs/deploy.md). Удалённый хост пока не настроен. По согласованию с
+преподавателем публичный URL для Lab 3 не требуется; платные ресурсы не создавались.
+
 ## Качество и безопасность
 
 Артефакты роли Quality & Safety: [DoD команды](docs/quality/dod.md), [golden dataset](docs/quality/golden-dataset/README.md), [тест-план](docs/quality/test-plan.md), [модель угроз](docs/quality/threat-model.md).

@@ -1,0 +1,40 @@
+name: Deploy environment
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      revision:
+        type: string
+        required: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: bundle
+      - name: Transfer and deploy exact release
+        env:
+          TARGET_HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET_USER: ${{ secrets.DEPLOY_USER }}
+          PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          REVISION: ${{ inputs.revision }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TARGET" == staging || "$TARGET" == production ]]
+          [[ "$TARGET_HOST" =~ ^[A-Za-z0-9.-]+$ ]] && [[ "$TARGET_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          test -n "$PRIVATE_KEY" && test -n "$KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$PRIVATE_KEY" > ~/.ssh/rddh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/rddh
+          ssh -i ~/.ssh/rddh -o StrictHostKeyChecking=yes "$TARGET_USER@$TARGET_HOST" "mkdir -p /opt/rddh/releases/$REVISION"
+          scp -i ~/.ssh/rddh -o StrictHostKeyChecking=yes bundle/* "$TARGET_USER@$TARGET_HOST:/opt/rddh/releases/$REVISION/"
+          ssh -i ~/.ssh/rddh -o StrictHostKeyChecking=yes "$TARGET_USER@$TARGET_HOST" \
+            "cd /opt/rddh/releases/$REVISION && tar -xzf config.tar.gz && bash scripts/remote_deploy.sh deploy $TARGET $REVISION"

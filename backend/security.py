@@ -9,11 +9,12 @@ import secrets
 import time
 
 from fastapi import Header, HTTPException
+from opentelemetry.propagate import inject
 
 
 def setting(name: str, default: str) -> str:
     value = os.getenv(name, default)
-    if os.getenv("APP_ENV") == "prod" and value == default:
+    if os.getenv("APP_ENV") in {"prod", "staging"} and (not value or value == default):
         raise RuntimeError(f"Set {name} explicitly in production")
     return value
 
@@ -71,4 +72,5 @@ def service_headers(user_id: int | None = None) -> dict:
     headers = {"X-Service-Token": setting("SERVICE_TOKEN", "local-internal-change-me")}
     if user_id is not None:
         headers["X-User-ID"] = str(user_id)
+    inject(headers)
     return headers

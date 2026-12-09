@@ -1,0 +1,29 @@
+{
+  "service_count": 17,
+  "services": [
+    "alert_sink",
+    "alertmanager",
+    "alloy",
+    "api",
+    "backoffice_web",
+    "employee_app",
+    "expense_db",
+    "expense_store",
+    "grafana",
+    "llm_adapter",
+    "loki",
+    "ocr_service",
+    "prometheus",
+    "receipt_files",
+    "recognition_worker",
+    "task_queue",
+    "tracing"
+  ],
+  "same_images_dependencies_volumes_networks_commands_healthchecks": true,
+  "allowed_differences": [
+    "APP_ENV",
+    "published ports",
+    "project-scoped data and secrets"
+  ],
+  "note": "Resolved configuration comparison; actual running environment tested separately"
+}

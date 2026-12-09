@@ -11,7 +11,7 @@ COPY schemas ./schemas
 COPY migrations ./migrations
 COPY frontend/app ./frontend/app
 
-RUN useradd --create-home rddh
+RUN useradd --create-home rddh && mkdir -p /var/log/rddh && chown rddh:rddh /var/log/rddh
 USER rddh
 
 EXPOSE 8000
