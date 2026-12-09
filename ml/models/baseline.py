@@ -90,6 +90,10 @@ class ExpenseInput:
     merchant_alias: str | None = None
 
 
+def build_search_query(expense: ExpenseInput) -> str:
+    return " ".join(filter(None, [expense.merchant_raw, *expense.item_descriptions[:5]]))[:500]
+
+
 @dataclass(frozen=True)
 class SearchDocument:
     source_id: str
@@ -564,9 +568,7 @@ class BaselinePipeline:
         # Search/retrieval is optional and separately instrumented.
         retrieved: list[SearchDocument] = []
         if self.config.retrieval_enabled and self.retriever:
-            query = " ".join(filter(None, [expense.merchant_raw, *expense.item_descriptions[:5]]))[
-                :500
-            ]
+            query = build_search_query(expense)
             started = time.perf_counter()
             metrics.search.calls += 1
             try:

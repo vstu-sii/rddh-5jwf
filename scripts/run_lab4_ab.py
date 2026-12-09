@@ -17,6 +17,7 @@ from ml.models.baseline import (
     ExpenseInput,
 )
 from ml.prompts_v2 import COMPACT_VERSION, VERSION, build_compact_messages, build_v2_messages
+from scripts.lab4_policy_search import PolicyFixtureRetriever
 
 DATASET = Path("docs/quality/golden-dataset/v1.jsonl")
 VARIANTS = ("v1", "v2", "compact")
@@ -66,26 +67,32 @@ def expand_batch(row):
         }
 
 
-def load_cases(path):
+def load_records(path):
     records = [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
     if not records or any(not row["source"].startswith("synthetic_") for row in records):
         raise ValueError("The committed experiment accepts only synthetic evaluation records.")
+    return records
+
+
+def load_cases(path):
     return [
         case
-        for row in records
+        for row in load_records(path)
         for case in (expand_batch(row) if row["input"]["type"] == "mixed_batch" else (row,))
     ]
 
 
-def run_case(pipeline, row, categories):
-    inp, ref, meta = (row[key] for key in ("input", "reference", "meta"))
-    raw_text = (
-        inp.get("ocr_text") if inp["type"] == "receipt_photo" else inp.get("pdf_text")
-    ) or ""
+def expense_from_case(row):
+    inp, meta = row["input"], row["meta"]
+    raw_text = {
+        "receipt_photo": inp.get("ocr_text") or "",
+        "receipt_pdf": inp.get("pdf_text") or "",
+        "mixed_batch": "\n".join(filter(None, (inp.get("ocr_text"), inp.get("pdf_text")))),
+    }[inp["type"]]
     condition = meta.get("capture_condition")
-    expense = ExpenseInput(
+    return ExpenseInput(
         expense_id=row["id"],
         company_id=str(meta["company_id"]),
         input_type=inp["type"],
@@ -101,6 +108,11 @@ def run_case(pipeline, row, categories):
         is_mixed_basket=meta.get("edge_case") == "mixed_receipt",
         has_receipt=meta.get("edge_case") != "no_receipt",
     )
+
+
+def run_case(pipeline, row, categories):
+    expense = expense_from_case(row)
+    ref = row["reference"]
     result = pipeline.run(expense=expense, categories=categories)
     metrics = result.metrics["answer"]
     failed = result.reason_code == "other" and result.confidence == 0 and result.needs_review
@@ -123,20 +135,26 @@ def run_case(pipeline, row, categories):
         "failure": failed,
         "reason_code": result.reason_code,
         **metrics,
+        **{f"search_{key}": value for key, value in result.metrics["search"].items()},
     }
 
 
-def build_pipeline(variant):
-    config = BaselineConfig(max_retries=0)
+def build_pipeline(variant, retriever=None, search_limit=3):
+    config = BaselineConfig(
+        max_retries=0, retrieval_enabled=retriever is not None, retrieval_limit=search_limit
+    )
     if variant == "v1":
-        return BaselinePipeline(config=config)
+        return BaselinePipeline(config=config, retriever=retriever)
     if variant == "compact":
         config.prompt_version = COMPACT_VERSION
         return BaselinePipeline(
-            config=config, message_builder=build_compact_messages, answer_cache=AnswerCache()
+            config=config,
+            retriever=retriever,
+            message_builder=build_compact_messages,
+            answer_cache=AnswerCache(),
         )
     config.prompt_version = VERSION
-    return BaselinePipeline(config=config, message_builder=build_v2_messages)
+    return BaselinePipeline(config=config, retriever=retriever, message_builder=build_v2_messages)
 
 
 def summarize(rows):
@@ -172,6 +190,8 @@ def main():
     parser.add_argument("--variants", nargs="+", choices=VARIANTS, default=("v1", "v2"))
     parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--runtime", default="unspecified")
+    parser.add_argument("--policy-corpus", type=Path)
+    parser.add_argument("--search-limit", type=int, default=3, choices=range(1, 5))
     args = parser.parse_args()
     if args.passes < 1:
         parser.error("--passes must be positive")
@@ -180,9 +200,10 @@ def main():
     for row in cases:
         labels[str(row["meta"]["company_id"])].add(row["reference"]["category"])
     allowed = {key: [Category(name) for name in sorted(names)] for key, names in labels.items()}
+    retriever = PolicyFixtureRetriever(args.policy_corpus) if args.policy_corpus else None
     args.output.mkdir(parents=True, exist_ok=True)
     for variant in args.variants:
-        pipeline = build_pipeline(variant)
+        pipeline = build_pipeline(variant, retriever=retriever, search_limit=args.search_limit)
         rows = []
         for repeat in range(1, args.passes + 1):
             for index, row in enumerate(cases, 1):
@@ -199,7 +220,8 @@ def main():
             raise RuntimeError(
                 "The model returned no usage. Check the endpoint and model settings."
             )
-        with (args.output / f"{variant}.csv").open("w", encoding="utf-8", newline="") as stream:
+        artifact = f"{variant}-with-search" if retriever is not None else variant
+        with (args.output / f"{artifact}.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
@@ -218,7 +240,15 @@ def main():
                 for repeat in range(1, args.passes + 1)
             },
         }
-        (args.output / f"{variant}.json").write_text(
+        if args.policy_corpus:
+            metadata["search"] = {
+                "corpus_sha256": hashlib.sha256(args.policy_corpus.read_bytes()).hexdigest(),
+                "limit": args.search_limit,
+                "calls": sum(row["search_calls"] for row in rows),
+                "errors": sum(row["search_errors"] for row in rows),
+                "documents_returned": sum(row["search_documents_returned"] for row in rows),
+            }
+        (args.output / f"{artifact}.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
