@@ -1,0 +1,119 @@
+{
+  "dataset_sha256": "3636762317d7d19e9c7b13c601864ba8e4dcbb174f48e92823970485eb933193",
+  "runtime": "llama.cpp b13075 Vulkan, Q8_0, RTX 5070, context 4096",
+  "model": "qwen2.5-7b-instruct-1m",
+  "response_format": "json_object",
+  "prompt_version": "categorize-guardrailed-v2",
+  "max_output_tokens": 150,
+  "max_retries": 0,
+  "schema_repair_retries": 1,
+  "segments": {
+    "all": {
+      "n": 49,
+      "failures": 0,
+      "category_matches": 29,
+      "merchant_matches": 7,
+      "merchant_n": 48,
+      "review": 24,
+      "calls": 37,
+      "cache_hits": 0,
+      "retries": 0,
+      "attempt_errors": 0,
+      "input_tokens": 43483,
+      "output_tokens": 3150,
+      "rows_with_usage": 37,
+      "p95_ms": 1399.8311000177637
+    },
+    "receipt_photo": {
+      "n": 28,
+      "failures": 0,
+      "category_matches": 23,
+      "merchant_matches": 7,
+      "merchant_n": 28,
+      "review": 13,
+      "calls": 25,
+      "cache_hits": 0,
+      "retries": 0,
+      "attempt_errors": 0,
+      "input_tokens": 30213,
+      "output_tokens": 2127,
+      "rows_with_usage": 25,
+      "p95_ms": 1426.986200036481
+    },
+    "receipt_pdf": {
+      "n": 21,
+      "failures": 0,
+      "category_matches": 6,
+      "merchant_matches": 0,
+      "merchant_n": 20,
+      "review": 11,
+      "calls": 12,
+      "cache_hits": 0,
+      "retries": 0,
+      "attempt_errors": 0,
+      "input_tokens": 13270,
+      "output_tokens": 1023,
+      "rows_with_usage": 12,
+      "p95_ms": 1363.9025000156835
+    }
+  },
+  "passes": {
+    "1": {
+      "all": {
+        "n": 49,
+        "failures": 0,
+        "category_matches": 29,
+        "merchant_matches": 7,
+        "merchant_n": 48,
+        "review": 24,
+        "calls": 37,
+        "cache_hits": 0,
+        "retries": 0,
+        "attempt_errors": 0,
+        "input_tokens": 43483,
+        "output_tokens": 3150,
+        "rows_with_usage": 37,
+        "p95_ms": 1399.8311000177637
+      },
+      "receipt_photo": {
+        "n": 28,
+        "failures": 0,
+        "category_matches": 23,
+        "merchant_matches": 7,
+        "merchant_n": 28,
+        "review": 13,
+        "calls": 25,
+        "cache_hits": 0,
+        "retries": 0,
+        "attempt_errors": 0,
+        "input_tokens": 30213,
+        "output_tokens": 2127,
+        "rows_with_usage": 25,
+        "p95_ms": 1426.986200036481
+      },
+      "receipt_pdf": {
+        "n": 21,
+        "failures": 0,
+        "category_matches": 6,
+        "merchant_matches": 0,
+        "merchant_n": 20,
+        "review": 11,
+        "calls": 12,
+        "cache_hits": 0,
+        "retries": 0,
+        "attempt_errors": 0,
+        "input_tokens": 13270,
+        "output_tokens": 1023,
+        "rows_with_usage": 12,
+        "p95_ms": 1363.9025000156835
+      }
+    }
+  },
+  "search": {
+    "corpus_sha256": "11341f8c753659b2fff62c8e3dbace1091421776f00f3f599c8c394ff9d3edba",
+    "limit": 3,
+    "calls": 49,
+    "errors": 0,
+    "documents_returned": 60
+  }
+}

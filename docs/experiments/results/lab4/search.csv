@@ -1,0 +1,46 @@
+case_id,company_id,input_type,expected,retrieved,hit_at_1,precision_at_k,recall_at_k,reciprocal_rank,documents_returned,search_ms
+gs-001,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0535
+gs-002,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.0256
+gs-003,company_01,receipt_pdf,"[""policy.company_01.sport""]",[],0,0.0,0.0,0.0,0,0.0081
+gs-004,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0105
+gs-005,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0108
+gs-006,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.education"", ""policy.company_01.sport"", ""policy.company_01.mobility""]",0,0.3333333333333333,1.0,0.5,3,0.0126
+gs-007,company_01,receipt_photo,"[""policy.company_01.nutrition""]","[""policy.company_01.nutrition""]",1,0.3333333333333333,1.0,1.0,1,0.0098
+gs-008,company_01,receipt_photo,"[""policy.company_01.education""]",[],0,0.0,0.0,0.0,0,0.0125
+gs-009,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0138
+gs-010,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0094
+gs-011,company_01,receipt_pdf,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0106
+gs-012,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0084
+gs-013,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0081
+gs-014,company_01,receipt_pdf,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0115
+gs-015,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0093
+gs-016,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0072
+gs-017,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.0102
+gs-018,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.0101
+gs-019,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,1,0.008
+gs-020,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education"", ""policy.company_01.nutrition"", ""policy.company_01.office""]",1,0.3333333333333333,1.0,1.0,3,0.0151
+gs-021,company_01,receipt_pdf,"[""policy.company_01.nutrition""]","[""policy.company_01.nutrition"", ""policy.company_01.education"", ""policy.company_01.sport""]",1,0.3333333333333333,1.0,1.0,3,0.014
+gs-022,company_01,receipt_pdf,"[""policy.company_01.education""]",[],0,0.0,0.0,0.0,0,0.0101
+gs-023,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0081
+gs-024,company_01,receipt_photo,"[""policy.company_01.sport""]","[""policy.company_01.education"", ""policy.company_01.sport""]",0,0.3333333333333333,1.0,0.5,2,0.0092
+gs-025,company_01,mixed_batch,"[""policy.company_01.education"", ""policy.company_01.sport""]","[""policy.company_01.education"", ""policy.company_01.sport""]",1,0.6666666666666666,1.0,1.0,2,0.0131
+gs-026,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.office""]",0,0.0,0.0,0.0,1,0.0075
+gs-027,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.education"", ""policy.company_01.sport""]",0,0.3333333333333333,1.0,0.5,2,0.0087
+gs-028,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0105
+gs-029,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0084
+gs-030,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0086
+gs-031,company_02,receipt_pdf,"[""policy.company_02.sport""]","[""policy.company_02.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0085
+gs-032,company_02,receipt_pdf,"[""policy.company_02.sport""]","[""policy.company_02.sport""]",1,0.3333333333333333,1.0,1.0,1,0.0074
+gs-033,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0107
+gs-034,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.0117
+gs-035,company_01,receipt_photo,"[""policy.company_01.education""]",[],0,0.0,0.0,0.0,0,0.0122
+gs-036,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0083
+gs-037,company_01,receipt_pdf,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0109
+gs-038,company_01,receipt_pdf,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.01
+gs-039,company_01,receipt_photo,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0093
+gs-041,company_01,mixed_batch,"[""policy.company_01.sport""]","[""policy.company_01.sport"", ""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,2,0.0142
+gs-042,company_01,mixed_batch,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0185
+gs-043,company_01,mixed_batch,"[""policy.company_01.education""]","[""policy.company_01.education""]",1,0.3333333333333333,1.0,1.0,1,0.0172
+gs-044,company_02,receipt_pdf,"[""policy.company_02.education""]","[""policy.company_02.education""]",1,0.3333333333333333,1.0,1.0,1,0.0085
+gs-045,company_02,receipt_pdf,"[""policy.company_02.sport""]","[""policy.company_02.sport""]",1,0.3333333333333333,1.0,1.0,1,0.007
+gs-046,company_01,receipt_pdf,"[""policy.company_01.education""]","[""policy.company_01.education"", ""policy.company_01.mobility"", ""policy.company_01.office""]",1,0.3333333333333333,1.0,1.0,3,0.0151
