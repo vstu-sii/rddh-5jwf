@@ -129,6 +129,44 @@ jobs:
           PGPASSWORD: rddh
         run: psql -h localhost -U rddh -d rddh -v ON_ERROR_STOP=1 -f database/schema.sql
 
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rddh
+          POSTGRES_DB: rddh
+          # Эфемерный CI-контейнер: trust-аутентификация без пароля, чтобы
+          # не хранить учётные данные в workflow.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rddh"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: "host=localhost port=5432 dbname=rddh user=rddh"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # Критерий лабы 4 (Quality & Safety): критические UC покрыты
+      # интеграционными тестами против реального PostgreSQL. Тесты сами
+      # накатывают схему через migrate() и seed() и сверяют сценарии
+      # I-01..I-12 из docs/quality/test-plan.md.
+      - name: Integration tests (critical UCs)
+        run: pytest tests/integration -q
+
   build:
     runs-on: ubuntu-latest
     needs: lint-and-test

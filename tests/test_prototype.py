@@ -41,9 +41,21 @@ def test_extraction_preserves_kopecks_without_llm():
         "merchant_raw": "Skyeng",
         "purchased_at": "2026-12-08",
         "amount_kopecks": 1_200_017,
+        "fiscal_fn": None,
+        "fiscal_fd": None,
+        "fiscal_fp": None,
     }
     assert extract_fields("Не читается 31.02.2026")["purchased_at"] is None
     assert extract_fields("")["amount_kopecks"] is None
+
+
+def test_extraction_reads_fiscal_fields_from_qr():
+    result = extract_fields(
+        "Skyeng\nt=20261208T1200&s=12000.17&fn=9282440300001234&i=42&fp=1234567890&n=1"
+    )
+    assert result["fiscal_fn"] == "9282440300001234"
+    assert result["fiscal_fd"] == "42"
+    assert result["fiscal_fp"] == "1234567890"
 
 
 @pytest.mark.parametrize("mode", ["success", "unavailable", "invalid", "outside", "injection"])

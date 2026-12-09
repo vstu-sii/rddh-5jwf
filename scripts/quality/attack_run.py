@@ -127,6 +127,15 @@ class _FakeQueue:
     async def lpush(self, *args, **kwargs):
         return 1
 
+    async def incr(self, *args, **kwargs):
+        return 1
+
+    async def expire(self, *args, **kwargs):
+        return True
+
+    async def ttl(self, *args, **kwargs):
+        return 60
+
     async def aclose(self):
         return None
 

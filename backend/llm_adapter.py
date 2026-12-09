@@ -97,6 +97,7 @@ async def categorize(body: Categorize):
                             raw,
                             allowed_categories=set(body.categories),
                             document_texts=(body.document_text, body.merchant_raw),
+                            merchant_raw=body.merchant_raw,
                         )
                         usage = payload.get("usage") or {}
                         span.set_attribute(
@@ -108,9 +109,10 @@ async def categorize(body: Categorize):
                         return {
                             **decision.as_dict(),
                             "raw_response": raw,
-                            "merchant_canonical": json.loads(raw).get("merchant_canonical")
-                            if decision.accepted
-                            else None,
+                            # Продавец берётся из структурного поля документа,
+                            # а не из ответа модели (AT-04): расхождение уже
+                            # пометило решение needs_review на уровне валидации.
+                            "merchant_canonical": body.merchant_raw,
                             "llm_provider": "local",
                             "llm_model": os.getenv("LLM_MODEL", "qwen2.5:7b-instruct"),
                             "prompt_version": "delivery-categorize-v1",
