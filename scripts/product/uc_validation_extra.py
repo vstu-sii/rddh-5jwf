@@ -1,5 +1,4 @@
 """Дополнительные проверки прототипа: RBAC, границы, история, пустой реестр."""
-
 from __future__ import annotations
 
 import json
