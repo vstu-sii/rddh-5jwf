@@ -5,7 +5,6 @@
 """
 from __future__ import annotations
 
-import io
 import json
 import sys
 import time
@@ -20,15 +19,29 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/
 OUT = Path(f"docs/use-cases/evidence/uc-validation-{date.today().isoformat()}.json")
 EVIDENCE: list[dict] = []
 RUN = uuid.uuid4().hex[:8]
+SECRET_KEYS = {"token", "password"}
 
 
 def _redact(value):
     """Убирает секреты из сохраняемых тел ответов (токены в evidence не нужны)."""
     if isinstance(value, dict):
-        return {k: ("<redacted>" if k in {"token", "password"} else _redact(v)) for k, v in value.items()}
+        clean = {}
+        for key, item in value.items():
+            clean[key] = "<redacted>" if key in SECRET_KEYS else _redact(item)
+        return clean
     if isinstance(value, list):
-        return [_redact(v) for v in value]
+        return [_redact(item) for item in value]
     return value
+
+
+def _safe(resp):
+    if resp is None:
+        return None
+    try:
+        data = resp.json()
+    except Exception:
+        return resp.text[:500]
+    return data
 
 
 def step(uc: str, action: str, resp, note: str = "", ms: float | None = None, body=None):
@@ -42,18 +55,9 @@ def step(uc: str, action: str, resp, note: str = "", ms: float | None = None, bo
         "body": _redact(body if body is not None else _safe(resp)),
     }
     EVIDENCE.append(entry)
-    print(f"[{uc}] {action} -> {entry['status_code']} {('%.1f ms' % ms) if ms else ''} {note}")
+    latency = f"{ms:.1f} ms" if ms else ""
+    print(f"[{uc}] {action} -> {entry['status_code']} {latency} {note}".rstrip())
     return entry
-
-
-def _safe(resp):
-    if resp is None:
-        return None
-    try:
-        data = resp.json()
-    except Exception:
-        return resp.text[:500]
-    return data
 
 
 def timed(fn):
@@ -88,10 +92,14 @@ def make_pdf(text_lines: list[str]) -> bytes:
         content_parts.append(f"({safe}) Tj T*")
     content_parts.append("ET")
     stream = "\n".join(content_parts).encode("cp1251", "replace")
+    page = (
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+        b"/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>"
+    )
     objs: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        page,
         b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     ]
@@ -105,9 +113,8 @@ def make_pdf(text_lines: list[str]) -> bytes:
     out += b"0000000000 65535 f \n"
     for off in offsets:
         out += f"{off:010d} 00000 n \n".encode()
-    out += (
-        f"trailer\n<< /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode()
-    )
+    trailer = f"trailer\n<< /Size {len(objs)+1} /Root 1 0 R >>\n"
+    out += (trailer + f"startxref\n{xref_pos}\n%%EOF\n").encode()
     return bytes(out)
 
 
@@ -140,6 +147,50 @@ def wait_recognized(s: requests.Session, token: str, expense_id: str, timeout_s:
     return last, (time.time() - t0) * 1000
 
 
+def upload(sess, headers, filename: str, payload: bytes, mime: str, timeout: int = 30):
+    return timed(
+        lambda: sess.post(
+            f"{BASE}/api/expenses",
+            headers=headers,
+            files={"file": (filename, payload, mime)},
+            timeout=timeout,
+        )
+    )
+
+
+def submit(sess, headers, expense_id: str, payload: dict):
+    return timed(
+        lambda: sess.post(
+            f"{BASE}/api/expenses/{expense_id}/submit",
+            headers=headers,
+            json=payload,
+            timeout=15,
+        )
+    )
+
+
+def decide(sess, headers, expense_id: str, payload: dict):
+    return timed(
+        lambda: sess.post(
+            f"{BASE}/api/expenses/{expense_id}/decision",
+            headers=headers,
+            json=payload,
+            timeout=15,
+        )
+    )
+
+
+def make_registry(sess, headers, period_start: str, period_end: str):
+    return timed(
+        lambda: sess.post(
+            f"{BASE}/api/registries",
+            headers=headers,
+            json={"period_start": period_start, "period_end": period_end},
+            timeout=30,
+        )
+    )
+
+
 def main() -> int:
     emp_token, emp = login("employee@example.test", "demo-password")
     acc_token, acc = login("accountant@example.test", "demo-password")
@@ -151,7 +202,6 @@ def main() -> int:
     step("UC-01", "GET /api/categories", cat_resp)
     cats = cat_resp.json()
     cat = next((c for c in cats if c.get("is_reimbursable")), cats[0])
-    cat2 = next((c for c in cats if c["id"] != cat["id"]), cats[-1])
 
     png_bytes = make_png(
         [
@@ -172,49 +222,35 @@ def main() -> int:
         ]
     )
 
-    r, ms, err = timed(
-        lambda: emp.post(
-            f"{BASE}/api/expenses", headers=ce, files={"file": (f"receipt_{RUN}.png", png_bytes, "image/png")}, timeout=30
-        )
-    )
+    r, ms, err = upload(emp, ce, f"receipt_{RUN}.png", png_bytes, "image/png")
     step("UC-01", "upload PNG (первый раз)", r, err or "", ms)
     png_exp = r.json()["id"] if r is not None and r.status_code < 300 else None
 
-    r, ms, err = timed(
-        lambda: emp.post(
-            f"{BASE}/api/expenses", headers=ce, files={"file": (f"receipt_{RUN}.png", png_bytes, "image/png")}, timeout=30
-        )
-    )
+    r, ms, err = upload(emp, ce, f"receipt_{RUN}.png", png_bytes, "image/png")
     step("UC-01", "upload PNG повторно (дубль по sha256)", r, err or "", ms)
 
-    r, ms, err = timed(
-        lambda: emp.post(
-            f"{BASE}/api/expenses", headers=ce, files={"file": (f"receipt_{RUN}.pdf", pdf_bytes, "application/pdf")}, timeout=30
-        )
-    )
+    r, ms, err = upload(emp, ce, f"receipt_{RUN}.pdf", pdf_bytes, "application/pdf")
     step("UC-01", "upload PDF", r, err or "", ms)
     pdf_exp = r.json()["id"] if r is not None and r.status_code < 300 else None
 
-    r, ms, err = timed(
-        lambda: emp.post(
-            f"{BASE}/api/expenses", headers=ce, files={"file": ("note.txt", b"hello " + RUN.encode(), "text/plain")}, timeout=30
-        )
-    )
+    txt = "hello " + RUN
+    r, ms, err = upload(emp, ce, "note.txt", txt.encode(), "text/plain")
     step("UC-01", "upload TXT (неподдерживаемый тип)", r, err or "", ms)
 
     big = b"\x89PNG\r\n\x1a\n" + b"0" * (5_242_881 - 8)
-    r, ms, err = timed(
-        lambda: emp.post(
-            f"{BASE}/api/expenses", headers=ce, files={"file": ("big.png", big, "image/png")}, timeout=60
-        )
-    )
+    r, ms, err = upload(emp, ce, "big.png", big, "image/png", timeout=60)
     step("UC-01", "upload PNG >5 МБ", r, err or "", ms)
 
+    no_receipt_payload = {
+        "amount_kopecks": 50000,
+        "purchased_at": "2026-09-16",
+        "employee_comment": f"Такси без чека {RUN}",
+    }
     r, ms, err = timed(
         lambda: emp.post(
             f"{BASE}/api/expenses/no-receipt",
             headers=ce,
-            json={"amount_kopecks": 50000, "purchased_at": "2026-09-16", "employee_comment": f"Такси без чека {RUN}"},
+            json=no_receipt_payload,
             timeout=15,
         )
     )
@@ -227,105 +263,62 @@ def main() -> int:
             continue
         r, ms = wait_recognized(emp, emp_token, exp_id)
         body = _safe(r) or {}
-        step(
-            "UC-02",
-            f"ожидание распознавания {label}",
-            r,
-            f"review_reason={body.get('review_reason')!r} needs_review={body.get('needs_review')} prod={body.get('merchant_raw')!r} amount={body.get('amount_kopecks')} date={body.get('purchased_at')}",
-            ms,
+        note = (
+            f"review_reason={body.get('review_reason')!r} "
+            f"needs_review={body.get('needs_review')} "
+            f"prod={body.get('merchant_raw')!r} "
+            f"amount={body.get('amount_kopecks')} date={body.get('purchased_at')}"
         )
+        step("UC-02", f"ожидание распознавания {label}", r, note, ms)
 
     if png_exp:
         r = emp.get(f"{BASE}/api/expenses/{png_exp}", headers=ce, timeout=15)
         cur = r.json()
-        r, ms, err = timed(
-            lambda: emp.post(
-                f"{BASE}/api/expenses/{png_exp}/submit",
-                headers=ce,
-                json={
-                    "merchant_raw": cur.get("merchant_raw") or "Yazykovoy tsentr Lingva",
-                    "amount_kopecks": cur.get("amount_kopecks") or 100000,
-                    "purchased_at": cur.get("purchased_at") or "2026-09-15",
-                    "category_id": cat["id"],
-                    "employee_comment": f"Отправка после проверки полей {RUN}",
-                },
-                timeout=15,
-            )
-        )
+        edited = {
+            "merchant_raw": cur.get("merchant_raw") or "Yazykovoy tsentr Lingva",
+            "amount_kopecks": cur.get("amount_kopecks") or 100000,
+            "purchased_at": cur.get("purchased_at") or "2026-09-15",
+            "category_id": cat["id"],
+            "employee_comment": f"Отправка после проверки полей {RUN}",
+        }
+        r, ms, err = submit(emp, ce, png_exp, edited)
         step("UC-02", "submit с изменённой категорией (ожидаем in_review)", r, err or "", ms)
 
-        r, ms, err = timed(
-            lambda: emp.post(
-                f"{BASE}/api/expenses/{png_exp}/submit",
-                headers=ce,
-                json={
-                    "merchant_raw": "Yazykovoy tsentr Lingva",
-                    "amount_kopecks": 100000,
-                    "purchased_at": "2026-09-15",
-                    "category_id": cat["id"],
-                },
-                timeout=15,
-            )
-        )
+        repeated = {
+            "merchant_raw": "Yazykovoy tsentr Lingva",
+            "amount_kopecks": 100000,
+            "purchased_at": "2026-09-15",
+            "category_id": cat["id"],
+        }
+        r, ms, err = submit(emp, ce, png_exp, repeated)
         step("UC-02", "повторный submit той же заявки (ожидаем 409)", r, err or "", ms)
 
     if pdf_exp:
-        r, ms, err = timed(
-            lambda: emp.post(
-                f"{BASE}/api/expenses/{pdf_exp}/submit",
-                headers=ce,
-                json={
-                    "merchant_raw": "Yazykovoy tsentr Lingva",
-                    "amount_kopecks": 100000,
-                    "purchased_at": "2026-09-15",
-                    "category_id": 999999,
-                },
-                timeout=15,
-            )
-        )
+        foreign = {
+            "merchant_raw": "Yazykovoy tsentr Lingva",
+            "amount_kopecks": 100000,
+            "purchased_at": "2026-09-15",
+            "category_id": 999999,
+        }
+        r, ms, err = submit(emp, ce, pdf_exp, foreign)
         step("UC-02", "submit с чужой категорией (ожидаем 422)", r, err or "", ms)
 
     # ---------- UC-05: решение бухгалтера ----------
     if png_exp:
-        r, ms, err = timed(
-            lambda: acc.post(
-                f"{BASE}/api/expenses/{png_exp}/decision",
-                headers=ca,
-                json={"status": "approved", "reason": "ok"},
-                timeout=15,
-            )
-        )
+        r, ms, err = decide(acc, ca, png_exp, {"status": "approved", "reason": "ok"})
         step("UC-05", "approve с основанием короче 3 символов (ожидаем 422)", r, err or "", ms)
 
-        r, ms, err = timed(
-            lambda: acc.post(
-                f"{BASE}/api/expenses/{png_exp}/decision",
-                headers=ca,
-                json={"status": "approved", "reason": "Курс английского, программа обучения"},
-                timeout=15,
-            )
-        )
+        approved = {"status": "approved", "reason": "Курс английского, программа обучения"}
+        r, ms, err = decide(acc, ca, png_exp, approved)
         step("UC-05", "approve с основанием", r, err or "", ms)
 
-        r, ms, err = timed(
-            lambda: acc.post(
-                f"{BASE}/api/expenses/{png_exp}/decision",
-                headers=ca,
-                json={"status": "rejected", "reason": "Повторно отклоняем"},
-                timeout=15,
-            )
-        )
+        again = {"status": "rejected", "reason": "Повторно отклоняем"}
+        r, ms, err = decide(acc, ca, png_exp, again)
         step("UC-05", "повторное решение по той же заявке (ожидаем 409)", r, err or "", ms)
 
     if nr_exp:
-        r, ms, err = timed(
-            lambda: acc.post(
-                f"{BASE}/api/expenses/{nr_exp}/decision",
-                headers=ca,
-                json={"status": "rejected", "reason": "Нет подтверждающего документа"},
-                timeout=15,
-            )
-        )
+        rejected = {"status": "rejected", "reason": "Нет подтверждающего документа"}
+        r, ms, err = decide(acc, ca, nr_exp, rejected)
         step("UC-05", "reject заявки без чека", r, err or "", ms)
 
     if pdf_exp:
@@ -333,35 +326,14 @@ def main() -> int:
         step("UC-05", "состояние PDF-заявки до решения", r, "")
 
     # ---------- UC-06: реестр ----------
-    r, ms, err = timed(
-        lambda: acc.post(
-            f"{BASE}/api/registries",
-            headers=ca,
-            json={"period_start": "2026-09-01", "period_end": "2026-09-30"},
-            timeout=30,
-        )
-    )
+    r, ms, err = make_registry(acc, ca, "2026-09-01", "2026-09-30")
     step("UC-06", "создание реестра за сентябрь", r, err or "", ms)
     reg_id = r.json()["id"] if r is not None and r.status_code < 300 else None
 
-    r, ms, err = timed(
-        lambda: acc.post(
-            f"{BASE}/api/registries",
-            headers=ca,
-            json={"period_start": "2026-09-01", "period_end": "2026-09-30"},
-            timeout=30,
-        )
-    )
+    r, ms, err = make_registry(acc, ca, "2026-09-01", "2026-09-30")
     step("UC-06", "повторный реестр за тот же период (ожидаем 409)", r, err or "", ms)
 
-    r, ms, err = timed(
-        lambda: acc.post(
-            f"{BASE}/api/registries",
-            headers=ca,
-            json={"period_start": "2026-10-31", "period_end": "2026-10-01"},
-            timeout=30,
-        )
-    )
+    r, ms, err = make_registry(acc, ca, "2026-10-31", "2026-10-01")
     step("UC-06", "реестр с концом периода раньше начала (ожидаем 422)", r, err or "", ms)
 
     if reg_id:
@@ -370,39 +342,46 @@ def main() -> int:
         rows = body.get("rows") or body.get("items") or []
         included = [x for x in rows if x.get("included")]
         total = sum(x.get("amount_kopecks") or 0 for x in included)
-        step(
-            "UC-06",
-            "GET реестра",
-            r,
-            f"rows={len(rows)} included={len(included)} sum(included)={total} registry.total={body.get('total_kopecks')}",
+        note = (
+            f"rows={len(rows)} included={len(included)} "
+            f"sum(included)={total} registry.total={body.get('total_kopecks')}"
         )
+        step("UC-06", "GET реестра", r, note)
 
         r = acc.get(f"{BASE}/api/registries/{reg_id}/csv", headers=ca, timeout=15)
-        step("UC-06", "CSV-экспорт", r, f"content-type={r.headers.get('content-type')} first={r.text.splitlines()[:2] if r.text else ''}")
+        first = r.text.splitlines()[:2] if r.text else ""
+        note = f"content-type={r.headers.get('content-type')} first={first}"
+        step("UC-06", "CSV-экспорт", r, note)
 
     r = acc.get(f"{BASE}/api/registries", headers=ca, timeout=15)
     step("UC-06", "GET список реестров", r)
 
     # ---------- UC-07: статусы и выплата ----------
     if png_exp:
-        r, ms, err = timed(
-            lambda: acc.post(
-                f"{BASE}/api/expenses/{png_exp}/decision",
-                headers=ca,
-                json={"status": "approved", "reason": "Проверка перехода из in_registry"},
-                timeout=15,
-            )
+        post_registry = {"status": "approved", "reason": "Проверка перехода из in_registry"}
+        r, ms, err = decide(acc, ca, png_exp, post_registry)
+        step(
+            "UC-07",
+            "решение по заявке в реестре (проверка перехода в reimbursed)",
+            r,
+            err or "",
+            ms,
         )
-        step("UC-07", "решение по заявке в реестре (проверка перехода в reimbursed)", r, err or "", ms)
 
     r = acc.get(f"{BASE}/api/expenses", headers=ca, timeout=15)
     step("UC-07", "список заявок бухгалтера", r, "")
 
     # ---------- UC-04: период/дедлайн ----------
     r = emp.get(f"{BASE}/api/expenses", headers=ce, timeout=15)
-    step("UC-04", "GET /api/expenses (наличие периода/дедлайна в модели)", r, "ищем поля period/deadline/submission")
+    step(
+        "UC-04",
+        "GET /api/expenses (наличие периода/дедлайна в модели)",
+        r,
+        "ищем поля period/deadline/submission",
+    )
 
-    OUT.write_text(json.dumps({"base": BASE, "run": RUN, "steps": EVIDENCE}, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = {"base": BASE, "run": RUN, "steps": EVIDENCE}
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nEvidence: {OUT} ({len(EVIDENCE)} steps)")
     return 0
 
