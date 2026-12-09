@@ -46,6 +46,11 @@ jobs:
       - name: DoD артефактов (блокирующие критерии)
         run: python scripts/quality/check_dod.py --ci -v
 
+      # Реестр метрик не должен расходиться с прогоном: иначе «посчитано» —
+      # это утверждение в документе, а не результат измерения.
+      - name: Реестр метрик совпадает с прогоном
+        run: python -m scripts.quality.build_metrics_status --check
+
   evals-smoke:
     runs-on: ubuntu-latest
     steps:
