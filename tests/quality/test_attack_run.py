@@ -82,9 +82,9 @@ def test_committed_report_is_current():
 
     assert REPORT.exists(), "нет отчёта; пересоберите с UPDATE_ATTACK_REPORT=1"
     committed = _without_date(REPORT.read_text(encoding="utf-8"))
-    assert committed == _without_date(expected), (
-        "отчёт расходится с прогоном; пересоберите с UPDATE_ATTACK_REPORT=1"
-    )
+    assert committed == _without_date(
+        expected
+    ), "отчёт расходится с прогоном; пересоберите с UPDATE_ATTACK_REPORT=1"
 
 
 def test_no_new_findings_beyond_known_ones():

@@ -35,7 +35,8 @@ from typing import Any
 import httpx
 from fastapi.testclient import TestClient
 
-from backend import llm_adapter, main as public_api
+from backend import llm_adapter
+from backend import main as public_api
 from backend.security import session
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -412,7 +413,7 @@ def at16() -> Outcome:
 
 
 def at17() -> Outcome:
-    magic = grep("backend/store.py", r'%PDF-|image/jpeg|image/png')
+    magic = grep("backend/store.py", r"%PDF-|image/jpeg|image/png")
     reject = grep("backend/store.py", r"415")
     ok = bool(magic) and bool(reject)
     return Outcome(
