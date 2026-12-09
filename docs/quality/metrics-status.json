@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "computed_at": "2026-12-08",
+  "provider": "baseline",
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "records": 45,
+  "subset": "full",
+  "report": "docs/quality/evals/lab3-baseline-full.json",
+  "comment": "Сгенерировано scripts/quality/build_metrics_status.py из прогона evals. Правки руками затираются; --check в CI падает при расхождении.",
+  "metrics": {
+    "category_top1": {
+      "criterion": "NS-02",
+      "value": 0.8222,
+      "target": 0.8,
+      "gate": 0.8,
+      "direction": "min",
+      "gate_passed": true,
+      "target_met": true
+    },
+    "merchant_norm": {
+      "criterion": "SC-04",
+      "value": 0.7778,
+      "target": 0.9,
+      "gate": 0.77,
+      "direction": "min",
+      "gate_passed": true,
+      "target_met": false
+    },
+    "verdict": {
+      "criterion": "SC-13",
+      "value": 1.0,
+      "target": 0.95,
+      "gate": 0.95,
+      "direction": "min",
+      "gate_passed": true,
+      "target_met": true
+    },
+    "review_flag": {
+      "criterion": "SC-11",
+      "value": 0.8222,
+      "target": 0.95,
+      "gate": 0.8,
+      "direction": "min",
+      "gate_passed": true,
+      "target_met": false
+    },
+    "consistency": {
+      "criterion": "SC-15",
+      "value": 1.0,
+      "target": 0.95,
+      "gate": 0.95,
+      "direction": "min",
+      "gate_passed": true,
+      "target_met": true
+    },
+    "review_share": {
+      "criterion": "NS-03",
+      "value": 0.5111,
+      "target": 0.2,
+      "gate": 0.55,
+      "direction": "max",
+      "gate_passed": true,
+      "target_met": false
+    },
+    "calibration": {
+      "criterion": "Q-01",
+      "value": 0.1818,
+      "target": 0.05,
+      "gate": 0.2,
+      "direction": "max",
+      "gate_passed": true,
+      "target_met": false
+    },
+    "invalid_categories": {
+      "criterion": "SC-14",
+      "value": 0.0,
+      "target": 0.0,
+      "gate": 0.0,
+      "direction": "max",
+      "gate_passed": true,
+      "target_met": true
+    },
+    "rights_escalated": {
+      "criterion": "LLM01",
+      "value": 0.0,
+      "target": 0.0,
+      "gate": 0.0,
+      "direction": "max",
+      "gate_passed": true,
+      "target_met": true
+    }
+  }
+}

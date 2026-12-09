@@ -99,7 +99,7 @@
 ## 3. Evals (golden dataset)
 
 Набор: [`docs/quality/golden-dataset/v1.jsonl`](golden-dataset/v1.jsonl), 45 записей, 8 UC.
-Раннер: `scripts/quality/run_evals.py`.
+Раннер: `scripts/quality/run_evals.py`. Цели и гейты живут в [`evals-gates.json`](evals-gates.json): цель — «достаточно хорошо», гейт — «не хуже зафиксированного baseline». Что посчитано фактически и что ещё нет — [`metrics-status.md`](metrics-status.md).
 
 ### 3.1 Что считается корректным ответом
 
@@ -115,7 +115,8 @@
 | Галлюцинация суммы/даты | счётчик случаев, где модель выдала значение, которого нет в тексте | **0** | Q-02 |
 | Калибровка уверенности | `wrong_and_confident / total_confident` | ≤ 5% | Q-01 |
 | Консистентность | совпадение категории на записях `run.rerun_of` (n=4) | ≥ 95% | SC-15 |
-| Помечен как спорный там, где надо | сверка с `reference.needs_review` | ≥ 95% | SC-11 |
+| Помечен как спорный там, где надо (`review_flag`) | сверка с `reference.needs_review` | ≥ 95% | SC-11 |
+| Доля на ручное решение (`review_share`) | `needs_review / total` | ≤ 20% | NS-03 |
 
 ### 3.2 Кейсы «на контекст», а не только на текст
 
@@ -164,7 +165,7 @@
 | `schema` | `psql -f database/schema.sql` на чистой БД + тесты инвариантов | ~2 мин |
 | `compose` | `docker compose config -q`, `up --wait`, smoke-тесты | ~3 мин |
 | `build` | `docker build` | ~2 мин |
-| `evals-smoke` | 8 записей (по 1 на UC) через заглушку провайдера | ~1 мин |
+| `evals-smoke` | 16 записей: по 1 на UC + все инъекции + обе половины rerun-пар, через заглушку провайдера и с гейтом (`--subset pr --gate`) | ~1 мин |
 
 **Итого блокирующий гейт: ~11 минут.** Это осознанный бюджет: PR-гейт должен быть быстрее, чем человек успевает переключиться на другую задачу, иначе его начнут обходить.
 
@@ -193,21 +194,21 @@
 |---|---|---|
 | NS-01 распознавание полей | evals | ночной прогон |
 | NS-02 точность категории | evals | PR-срез + ночь |
-| NS-03 доля спорных | evals | ночь |
+| NS-03 доля спорных | evals | PR-срез (гейт) + ночь |
 | SC-01, E-01 латентность | интеграция | ночь (100+ загрузок) |
 | SC-02 паритет входов | evals | ночь (по подмножествам) |
 | SC-03 финальный статус | интеграция | I-01…I-04, PR |
 | SC-04 нормализация продавца | unit + evals | §1.1, PR |
 | SC-05 исходное имя рядом | unit | §1.1, PR |
-| SC-11 помечен на входе | evals | ночь |
+| SC-11 помечен на входе | evals | PR-срез (гейт) + ночь |
 | SC-12 причина и основание | unit + интеграция | §1.3, I-08, PR |
-| SC-13 вердикт | evals | ночь |
+| SC-13 вердикт | evals | PR-срез (гейт) + ночь |
 | SC-14 категория из справочника | unit | §1.2, PR |
-| SC-15 консистентность | evals | ночь |
+| SC-15 консистентность | evals | PR-срез (гейт) + ночь |
 | SC-17 сумма реестра | unit + интеграция | §1.4, I-09, PR |
 | SC-18 причина исключения | unit | §1.4, PR |
 | SC-19, SC-20 статус и история | unit | §1.3, PR |
-| Q-01 калибровка | evals | ночь |
+| Q-01 калибровка | evals | PR-срез (гейт) + ночь |
 | Q-02 галлюцинации | unit + evals | §1.1, ночь |
 | Q-03 выдуманные категории | unit | §1.2, PR |
 | E-02 стоимость | evals | ночь (лог токенов) |
@@ -229,6 +230,9 @@ python scripts/quality/check_golden.py docs/quality/golden-dataset/v1.jsonl
 
 # Evals (нужен запущенный llm_adapter или заглушка)
 python scripts/quality/run_evals.py --dataset docs/quality/golden-dataset/v1.jsonl --report reports/evals.json
+
+# Evals с гейтом — то же, что делает CI на PR (код 1 при регрессии)
+python scripts/quality/run_evals.py --dataset docs/quality/golden-dataset/v1.jsonl --subset pr --gate
 
 # Архитектура
 npx --yes aact@3.0.1 check
