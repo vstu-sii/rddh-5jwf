@@ -31,7 +31,7 @@ import urllib.error
 import urllib.request
 import uuid
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from typing import Any, Protocol
 
@@ -87,6 +87,7 @@ class ExpenseInput:
     # Optional signals from deterministic parsers/rules; not model decisions.
     is_mixed_basket: bool = False
     has_receipt: bool = True
+    merchant_alias: str | None = None
 
 
 @dataclass(frozen=True)
@@ -288,6 +289,8 @@ def build_messages(
         ],
         "output_schema": OUTPUT_SCHEMA,
     }
+    if expense.merchant_alias:
+        payload["verified_merchant_alias"] = expense.merchant_alias
     if compact:
         del payload["expense_id"]
         if not payload["retrieved_context"]:
@@ -534,6 +537,7 @@ class BaselinePipeline:
         categories: list[Category],
         use_case: str = "categorize_receipt",
         correlation_id: str | None = None,
+        resolve_merchant_alias: Callable[[], str | None] | None = None,
     ) -> CategorizationResult:
         correlation_id = correlation_id or str(uuid.uuid4())
         metrics = RunMetrics()
@@ -553,6 +557,9 @@ class BaselinePipeline:
 
         if not expense.company_id or not expense.policy_version or not allowed:
             raise PolicyContextError("Missing tenant/policy/category context; fail closed.")
+
+        if resolve_merchant_alias is not None:
+            expense = replace(expense, merchant_alias=resolve_merchant_alias())
 
         # Search/retrieval is optional and separately instrumented.
         retrieved: list[SearchDocument] = []
