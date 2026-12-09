@@ -1,0 +1,1035 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "run": "9b3fc712",
+  "steps": [
+    {
+      "uc": "AUTH",
+      "action": "login employee@example.test",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": {
+        "token": "<redacted>",
+        "user": {
+          "id": 1,
+          "full_name": "Анна Смирнова",
+          "role": "employee"
+        }
+      }
+    },
+    {
+      "uc": "AUTH",
+      "action": "login accountant@example.test",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": {
+        "token": "<redacted>",
+        "user": {
+          "id": 2,
+          "full_name": "Бухгалтер",
+          "role": "accountant"
+        }
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "GET /api/categories",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": [
+        {
+          "id": 1,
+          "code": "english",
+          "name": "Обучение / Английский язык",
+          "is_reimbursable": true
+        },
+        {
+          "id": 2,
+          "code": "courses",
+          "name": "Обучение / Онлайн-курсы",
+          "is_reimbursable": true
+        },
+        {
+          "id": 3,
+          "code": "books",
+          "name": "Обучение / Профессиональная литература",
+          "is_reimbursable": true
+        },
+        {
+          "id": 4,
+          "code": "conferences",
+          "name": "Обучение / Конференции",
+          "is_reimbursable": true
+        },
+        {
+          "id": 5,
+          "code": "fitness",
+          "name": "Здоровье и спорт / Фитнес",
+          "is_reimbursable": true
+        },
+        {
+          "id": 6,
+          "code": "swimming",
+          "name": "Здоровье и спорт / Плавание",
+          "is_reimbursable": true
+        },
+        {
+          "id": 7,
+          "code": "massage",
+          "name": "Здоровье и спорт / Массаж",
+          "is_reimbursable": false
+        },
+        {
+          "id": 8,
+          "code": "pharmacy",
+          "name": "Здоровье и спорт / Аптека",
+          "is_reimbursable": false
+        },
+        {
+          "id": 9,
+          "code": "equipment",
+          "name": "Здоровье и спорт / Экипировка",
+          "is_reimbursable": false
+        },
+        {
+          "id": 10,
+          "code": "food",
+          "name": "Питание / Рестораны",
+          "is_reimbursable": false
+        },
+        {
+          "id": 11,
+          "code": "stationery",
+          "name": "Прочее / Канцелярия",
+          "is_reimbursable": false
+        },
+        {
+          "id": 12,
+          "code": "other",
+          "name": "Прочее",
+          "is_reimbursable": false
+        }
+      ]
+    },
+    {
+      "uc": "UC-01",
+      "action": "upload PNG (первый раз)",
+      "request_id": "9b3fc712",
+      "status_code": 202,
+      "latency_ms": 250.6,
+      "note": "",
+      "body": {
+        "id": 1,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "processing",
+        "merchant_raw": null,
+        "merchant_id": null,
+        "amount_kopecks": null,
+        "purchased_at": null,
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": false,
+        "review_reason": null,
+        "employee_comment": null,
+        "duplicate_of": null,
+        "no_receipt": false,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.268886+00:00",
+        "updated_at": "2026-12-09T13:54:20.268886+00:00"
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "upload PNG повторно (дубль по sha256)",
+      "request_id": "9b3fc712",
+      "status_code": 409,
+      "latency_ms": 31.9,
+      "note": "",
+      "body": {
+        "detail": "Этот файл уже загружен в компании"
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "upload PDF",
+      "request_id": "9b3fc712",
+      "status_code": 202,
+      "latency_ms": 54.2,
+      "note": "",
+      "body": {
+        "id": 2,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "processing",
+        "merchant_raw": null,
+        "merchant_id": null,
+        "amount_kopecks": null,
+        "purchased_at": null,
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": false,
+        "review_reason": null,
+        "employee_comment": null,
+        "duplicate_of": null,
+        "no_receipt": false,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.550987+00:00",
+        "updated_at": "2026-12-09T13:54:20.550987+00:00"
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "upload TXT (неподдерживаемый тип)",
+      "request_id": "9b3fc712",
+      "status_code": 415,
+      "latency_ms": 25.9,
+      "note": "",
+      "body": {
+        "detail": "Поддерживаются PDF, JPEG и PNG"
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "upload PNG >5 МБ",
+      "request_id": "9b3fc712",
+      "status_code": 413,
+      "latency_ms": 40.8,
+      "note": "",
+      "body": {
+        "detail": "Максимальный размер чека — 5 МБ"
+      }
+    },
+    {
+      "uc": "UC-01",
+      "action": "POST /no-receipt (заявка без чека)",
+      "request_id": "9b3fc712",
+      "status_code": 201,
+      "latency_ms": 32.5,
+      "note": "",
+      "body": {
+        "id": 3,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "no_receipt",
+        "merchant_raw": null,
+        "merchant_id": null,
+        "amount_kopecks": 50000,
+        "purchased_at": "2026-09-16T00:00:00+00:00",
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": false,
+        "review_reason": null,
+        "employee_comment": "Такси без чека 9b3fc712",
+        "duplicate_of": null,
+        "no_receipt": true,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.675113+00:00",
+        "updated_at": "2026-12-09T13:54:20.675113+00:00"
+      }
+    },
+    {
+      "uc": "UC-02",
+      "action": "ожидание распознавания PNG",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": 3093.0,
+      "note": "review_reason='Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)' needs_review=True prod='Yazykovoy tsentr Lingva 9b3fc712' amount=None date=2026-09-15T00:00:00+00:00",
+      "body": {
+        "id": 1,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "recognized",
+        "merchant_raw": "Yazykovoy tsentr Lingva 9b3fc712",
+        "merchant_id": null,
+        "amount_kopecks": null,
+        "purchased_at": "2026-09-15T00:00:00+00:00",
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": true,
+        "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+        "employee_comment": null,
+        "duplicate_of": null,
+        "no_receipt": false,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.268886+00:00",
+        "updated_at": "2026-12-09T13:54:23.247546+00:00",
+        "items": [],
+        "history": [
+          {
+            "id": 1,
+            "expense_id": 1,
+            "from_status": null,
+            "to_status": "processing",
+            "actor_id": 1,
+            "actor_kind": "employee",
+            "comment": "Файл принят",
+            "at": "2026-12-09T13:54:20.268886+00:00"
+          },
+          {
+            "id": 4,
+            "expense_id": 1,
+            "from_status": "processing",
+            "to_status": "recognized",
+            "actor_id": null,
+            "actor_kind": "system",
+            "comment": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+            "at": "2026-12-09T13:54:23.247546+00:00"
+          }
+        ],
+        "runs": [
+          {
+            "id": 1,
+            "expense_id": 1,
+            "receipt_file_id": 1,
+            "rerun_of": null,
+            "source": "ocr",
+            "llm_provider": "local",
+            "llm_model": "qwen2.5:7b-instruct",
+            "prompt_version": "delivery-categorize-v1",
+            "tokens_in": null,
+            "tokens_out": null,
+            "cost_kopecks": null,
+            "t_ocr_ms": null,
+            "t_extract_ms": null,
+            "t_classify_ms": 2488,
+            "t_total_ms": 2969,
+            "json_valid": false,
+            "degraded": true,
+            "error": "Модель недоступна или ответ некорректен (ConnectError)",
+            "raw_result": {
+              "error": "Модель недоступна или ответ некорректен (ConnectError)",
+              "items": [],
+              "source": "ocr",
+              "file_id": 1,
+              "reasons": [
+                "Не все поля распознаны; сверьте оригинал и заполните вручную",
+                "Модель недоступна или ответ некорректен (ConnectError)"
+              ],
+              "accepted": false,
+              "category": null,
+              "degraded": true,
+              "llm_model": "qwen2.5:7b-instruct",
+              "confidence": null,
+              "json_valid": false,
+              "t_total_ms": 2969,
+              "category_id": null,
+              "llm_provider": "local",
+              "merchant_raw": "Yazykovoy tsentr Lingva 9b3fc712",
+              "needs_review": true,
+              "purchased_at": "2026-09-15",
+              "t_classify_ms": 2488,
+              "amount_kopecks": null,
+              "prompt_version": "delivery-categorize-v1"
+            },
+            "created_at": "2026-12-09T13:54:23.247546+00:00"
+          }
+        ],
+        "files": [
+          {
+            "id": 1,
+            "mime_type": "image/png",
+            "bytes_stored": 20799
+          }
+        ]
+      }
+    },
+    {
+      "uc": "UC-02",
+      "action": "ожидание распознавания PDF",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": 3095.7,
+      "note": "review_reason='Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)' needs_review=True prod='Yazykovoy tsentr Lingva' amount=None date=2026-09-15T00:00:00+00:00",
+      "body": {
+        "id": 2,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "recognized",
+        "merchant_raw": "Yazykovoy tsentr Lingva",
+        "merchant_id": null,
+        "amount_kopecks": null,
+        "purchased_at": "2026-09-15T00:00:00+00:00",
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": true,
+        "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+        "employee_comment": null,
+        "duplicate_of": null,
+        "no_receipt": false,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.550987+00:00",
+        "updated_at": "2026-12-09T13:54:25.786937+00:00",
+        "items": [],
+        "history": [
+          {
+            "id": 2,
+            "expense_id": 2,
+            "from_status": null,
+            "to_status": "processing",
+            "actor_id": 1,
+            "actor_kind": "employee",
+            "comment": "Файл принят",
+            "at": "2026-12-09T13:54:20.550987+00:00"
+          },
+          {
+            "id": 5,
+            "expense_id": 2,
+            "from_status": "processing",
+            "to_status": "recognized",
+            "actor_id": null,
+            "actor_kind": "system",
+            "comment": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+            "at": "2026-12-09T13:54:25.786937+00:00"
+          }
+        ],
+        "runs": [
+          {
+            "id": 2,
+            "expense_id": 2,
+            "receipt_file_id": 2,
+            "rerun_of": null,
+            "source": "pdf_text",
+            "llm_provider": "local",
+            "llm_model": "qwen2.5:7b-instruct",
+            "prompt_version": "delivery-categorize-v1",
+            "tokens_in": null,
+            "tokens_out": null,
+            "cost_kopecks": null,
+            "t_ocr_ms": null,
+            "t_extract_ms": null,
+            "t_classify_ms": 2486,
+            "t_total_ms": 5227,
+            "json_valid": false,
+            "degraded": true,
+            "error": "Модель недоступна или ответ некорректен (ConnectError)",
+            "raw_result": {
+              "error": "Модель недоступна или ответ некорректен (ConnectError)",
+              "items": [],
+              "source": "pdf_text",
+              "file_id": 2,
+              "reasons": [
+                "Не все поля распознаны; сверьте оригинал и заполните вручную",
+                "Модель недоступна или ответ некорректен (ConnectError)"
+              ],
+              "accepted": false,
+              "category": null,
+              "degraded": true,
+              "llm_model": "qwen2.5:7b-instruct",
+              "confidence": null,
+              "json_valid": false,
+              "t_total_ms": 5227,
+              "category_id": null,
+              "llm_provider": "local",
+              "merchant_raw": "Yazykovoy tsentr Lingva",
+              "needs_review": true,
+              "purchased_at": "2026-09-15",
+              "t_classify_ms": 2486,
+              "amount_kopecks": null,
+              "prompt_version": "delivery-categorize-v1"
+            },
+            "created_at": "2026-12-09T13:54:25.786937+00:00"
+          }
+        ],
+        "files": [
+          {
+            "id": 2,
+            "mime_type": "application/pdf",
+            "bytes_stored": 738
+          }
+        ]
+      }
+    },
+    {
+      "uc": "UC-02",
+      "action": "submit с изменённой категорией (ожидаем in_review)",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": 31.5,
+      "note": "",
+      "body": {
+        "id": 1,
+        "status": "in_review"
+      }
+    },
+    {
+      "uc": "UC-02",
+      "action": "повторный submit той же заявки (ожидаем 409)",
+      "request_id": "9b3fc712",
+      "status_code": 409,
+      "latency_ms": 24.0,
+      "note": "",
+      "body": {
+        "detail": "Отправить можно только распознанный расход сотрудника"
+      }
+    },
+    {
+      "uc": "UC-02",
+      "action": "submit с чужой категорией (ожидаем 422)",
+      "request_id": "9b3fc712",
+      "status_code": 422,
+      "latency_ms": 25.6,
+      "note": "",
+      "body": {
+        "detail": "Категория отсутствует в политике компании"
+      }
+    },
+    {
+      "uc": "UC-05",
+      "action": "approve с основанием короче 3 символов (ожидаем 422)",
+      "request_id": "9b3fc712",
+      "status_code": 422,
+      "latency_ms": 14.6,
+      "note": "",
+      "body": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "reason"
+            ],
+            "msg": "String should have at least 3 characters",
+            "input": "ok",
+            "ctx": {
+              "min_length": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "uc": "UC-05",
+      "action": "approve с основанием",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": 29.8,
+      "note": "",
+      "body": {
+        "id": 1,
+        "status": "approved"
+      }
+    },
+    {
+      "uc": "UC-05",
+      "action": "повторное решение по той же заявке (ожидаем 409)",
+      "request_id": "9b3fc712",
+      "status_code": 409,
+      "latency_ms": 28.6,
+      "note": "",
+      "body": {
+        "detail": "Расход уже решён или ещё не отправлен"
+      }
+    },
+    {
+      "uc": "UC-05",
+      "action": "reject заявки без чека",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": 28.1,
+      "note": "",
+      "body": {
+        "id": 3,
+        "status": "rejected"
+      }
+    },
+    {
+      "uc": "UC-05",
+      "action": "состояние PDF-заявки до решения",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": {
+        "id": 2,
+        "company_id": 1,
+        "employee_id": 1,
+        "status": "recognized",
+        "merchant_raw": "Yazykovoy tsentr Lingva",
+        "merchant_id": null,
+        "amount_kopecks": null,
+        "purchased_at": "2026-09-15T00:00:00+00:00",
+        "payment_method": "unknown",
+        "fiscal_fn": null,
+        "fiscal_fd": null,
+        "fiscal_fp": null,
+        "category_id": null,
+        "is_reimbursable": null,
+        "confidence": null,
+        "needs_review": true,
+        "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+        "employee_comment": null,
+        "duplicate_of": null,
+        "no_receipt": false,
+        "rejection_reason": null,
+        "decided_by": null,
+        "submitted_at": null,
+        "flagged_at": null,
+        "decided_at": null,
+        "created_at": "2026-12-09T13:54:20.550987+00:00",
+        "updated_at": "2026-12-09T13:54:25.786937+00:00",
+        "items": [],
+        "history": [
+          {
+            "id": 2,
+            "expense_id": 2,
+            "from_status": null,
+            "to_status": "processing",
+            "actor_id": 1,
+            "actor_kind": "employee",
+            "comment": "Файл принят",
+            "at": "2026-12-09T13:54:20.550987+00:00"
+          },
+          {
+            "id": 5,
+            "expense_id": 2,
+            "from_status": "processing",
+            "to_status": "recognized",
+            "actor_id": null,
+            "actor_kind": "system",
+            "comment": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+            "at": "2026-12-09T13:54:25.786937+00:00"
+          }
+        ],
+        "runs": [
+          {
+            "id": 2,
+            "expense_id": 2,
+            "receipt_file_id": 2,
+            "rerun_of": null,
+            "source": "pdf_text",
+            "llm_provider": "local",
+            "llm_model": "qwen2.5:7b-instruct",
+            "prompt_version": "delivery-categorize-v1",
+            "tokens_in": null,
+            "tokens_out": null,
+            "cost_kopecks": null,
+            "t_ocr_ms": null,
+            "t_extract_ms": null,
+            "t_classify_ms": 2486,
+            "t_total_ms": 5227,
+            "json_valid": false,
+            "degraded": true,
+            "error": "Модель недоступна или ответ некорректен (ConnectError)",
+            "raw_result": {
+              "error": "Модель недоступна или ответ некорректен (ConnectError)",
+              "items": [],
+              "source": "pdf_text",
+              "file_id": 2,
+              "reasons": [
+                "Не все поля распознаны; сверьте оригинал и заполните вручную",
+                "Модель недоступна или ответ некорректен (ConnectError)"
+              ],
+              "accepted": false,
+              "category": null,
+              "degraded": true,
+              "llm_model": "qwen2.5:7b-instruct",
+              "confidence": null,
+              "json_valid": false,
+              "t_total_ms": 5227,
+              "category_id": null,
+              "llm_provider": "local",
+              "merchant_raw": "Yazykovoy tsentr Lingva",
+              "needs_review": true,
+              "purchased_at": "2026-09-15",
+              "t_classify_ms": 2486,
+              "amount_kopecks": null,
+              "prompt_version": "delivery-categorize-v1"
+            },
+            "created_at": "2026-12-09T13:54:25.786937+00:00"
+          }
+        ],
+        "files": [
+          {
+            "id": 2,
+            "mime_type": "application/pdf",
+            "bytes_stored": 738
+          }
+        ]
+      }
+    },
+    {
+      "uc": "UC-06",
+      "action": "создание реестра за сентябрь",
+      "request_id": "9b3fc712",
+      "status_code": 201,
+      "latency_ms": 36.9,
+      "note": "",
+      "body": {
+        "id": 1,
+        "company_id": 1,
+        "period_start": "2026-09-01",
+        "period_end": "2026-09-30",
+        "status": "draft",
+        "total_kopecks": 100000,
+        "created_by": 2,
+        "created_at": "2026-12-09T13:54:27.136774+00:00",
+        "sent_at": null
+      }
+    },
+    {
+      "uc": "UC-06",
+      "action": "повторный реестр за тот же период (ожидаем 409)",
+      "request_id": "9b3fc712",
+      "status_code": 409,
+      "latency_ms": 24.2,
+      "note": "",
+      "body": {
+        "detail": "Реестр за этот период уже существует"
+      }
+    },
+    {
+      "uc": "UC-06",
+      "action": "реестр с концом периода раньше начала (ожидаем 422)",
+      "request_id": "9b3fc712",
+      "status_code": 422,
+      "latency_ms": 22.0,
+      "note": "",
+      "body": {
+        "detail": "Конец периода раньше начала"
+      }
+    },
+    {
+      "uc": "UC-06",
+      "action": "GET реестра",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "rows=2 included=1 sum(included)=100000 registry.total=100000",
+      "body": {
+        "id": 1,
+        "company_id": 1,
+        "period_start": "2026-09-01",
+        "period_end": "2026-09-30",
+        "status": "draft",
+        "total_kopecks": 100000,
+        "created_by": 2,
+        "created_at": "2026-12-09T13:54:27.136774+00:00",
+        "sent_at": null,
+        "items": [
+          {
+            "registry_id": 1,
+            "expense_id": 1,
+            "included": true,
+            "amount_kopecks": 100000,
+            "exclusion_reason": null,
+            "full_name": "Анна Смирнова",
+            "merchant_raw": "Yazykovoy tsentr Lingva 9b3fc712"
+          },
+          {
+            "registry_id": 1,
+            "expense_id": 3,
+            "included": false,
+            "amount_kopecks": 50000,
+            "exclusion_reason": "Нет подтверждающего документа",
+            "full_name": "Анна Смирнова",
+            "merchant_raw": null
+          }
+        ]
+      }
+    },
+    {
+      "uc": "UC-06",
+      "action": "CSV-экспорт",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "content-type=text/csv; charset=utf-8 first=['\\ufeffРасход;Сотрудник;Продавец;Включён;Сумма (коп.);Причина', '1;Анна Смирнова;Yazykovoy tsentr Lingva 9b3fc712;True;100000;']",
+      "body": "﻿Расход;Сотрудник;Продавец;Включён;Сумма (коп.);Причина\r\n1;Анна Смирнова;Yazykovoy tsentr Lingva 9b3fc712;True;100000;\r\n3;Анна Смирнова;;False;50000;Нет подтверждающего документа\r\n"
+    },
+    {
+      "uc": "UC-06",
+      "action": "GET список реестров",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": [
+        {
+          "id": 1,
+          "company_id": 1,
+          "period_start": "2026-09-01",
+          "period_end": "2026-09-30",
+          "status": "draft",
+          "total_kopecks": 100000,
+          "created_by": 2,
+          "created_at": "2026-12-09T13:54:27.136774+00:00",
+          "sent_at": null
+        }
+      ]
+    },
+    {
+      "uc": "UC-07",
+      "action": "решение по заявке в реестре (проверка перехода в reimbursed)",
+      "request_id": "9b3fc712",
+      "status_code": 409,
+      "latency_ms": 25.2,
+      "note": "",
+      "body": {
+        "detail": "Расход уже решён или ещё не отправлен"
+      }
+    },
+    {
+      "uc": "UC-07",
+      "action": "список заявок бухгалтера",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "",
+      "body": [
+        {
+          "id": 3,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "rejected",
+          "merchant_raw": null,
+          "merchant_id": null,
+          "amount_kopecks": 50000,
+          "purchased_at": "2026-09-16T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": null,
+          "is_reimbursable": false,
+          "confidence": null,
+          "needs_review": false,
+          "review_reason": null,
+          "employee_comment": "Такси без чека 9b3fc712",
+          "duplicate_of": null,
+          "no_receipt": true,
+          "rejection_reason": "Нет подтверждающего документа",
+          "decided_by": 2,
+          "submitted_at": null,
+          "flagged_at": null,
+          "decided_at": "2026-12-09T13:54:27.079039+00:00",
+          "created_at": "2026-12-09T13:54:20.675113+00:00",
+          "updated_at": "2026-12-09T13:54:27.079039+00:00",
+          "category": null,
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        },
+        {
+          "id": 2,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "recognized",
+          "merchant_raw": "Yazykovoy tsentr Lingva",
+          "merchant_id": null,
+          "amount_kopecks": null,
+          "purchased_at": "2026-09-15T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": null,
+          "is_reimbursable": null,
+          "confidence": null,
+          "needs_review": true,
+          "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+          "employee_comment": null,
+          "duplicate_of": null,
+          "no_receipt": false,
+          "rejection_reason": null,
+          "decided_by": null,
+          "submitted_at": null,
+          "flagged_at": null,
+          "decided_at": null,
+          "created_at": "2026-12-09T13:54:20.550987+00:00",
+          "updated_at": "2026-12-09T13:54:25.786937+00:00",
+          "category": null,
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        },
+        {
+          "id": 1,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "in_registry",
+          "merchant_raw": "Yazykovoy tsentr Lingva 9b3fc712",
+          "merchant_id": null,
+          "amount_kopecks": 100000,
+          "purchased_at": "2026-09-15T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": 1,
+          "is_reimbursable": true,
+          "confidence": null,
+          "needs_review": true,
+          "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+          "employee_comment": "Отправка после проверки полей 9b3fc712",
+          "duplicate_of": null,
+          "no_receipt": false,
+          "rejection_reason": null,
+          "decided_by": 2,
+          "submitted_at": "2026-12-09T13:54:26.925575+00:00",
+          "flagged_at": null,
+          "decided_at": "2026-12-09T13:54:27.020526+00:00",
+          "created_at": "2026-12-09T13:54:20.268886+00:00",
+          "updated_at": "2026-12-09T13:54:27.136774+00:00",
+          "category": "Обучение / Английский язык",
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        }
+      ]
+    },
+    {
+      "uc": "UC-04",
+      "action": "GET /api/expenses (наличие периода/дедлайна в модели)",
+      "request_id": "9b3fc712",
+      "status_code": 200,
+      "latency_ms": null,
+      "note": "ищем поля period/deadline/submission",
+      "body": [
+        {
+          "id": 3,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "rejected",
+          "merchant_raw": null,
+          "merchant_id": null,
+          "amount_kopecks": 50000,
+          "purchased_at": "2026-09-16T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": null,
+          "is_reimbursable": false,
+          "confidence": null,
+          "needs_review": false,
+          "review_reason": null,
+          "employee_comment": "Такси без чека 9b3fc712",
+          "duplicate_of": null,
+          "no_receipt": true,
+          "rejection_reason": "Нет подтверждающего документа",
+          "decided_by": 2,
+          "submitted_at": null,
+          "flagged_at": null,
+          "decided_at": "2026-12-09T13:54:27.079039+00:00",
+          "created_at": "2026-12-09T13:54:20.675113+00:00",
+          "updated_at": "2026-12-09T13:54:27.079039+00:00",
+          "category": null,
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        },
+        {
+          "id": 2,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "recognized",
+          "merchant_raw": "Yazykovoy tsentr Lingva",
+          "merchant_id": null,
+          "amount_kopecks": null,
+          "purchased_at": "2026-09-15T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": null,
+          "is_reimbursable": null,
+          "confidence": null,
+          "needs_review": true,
+          "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+          "employee_comment": null,
+          "duplicate_of": null,
+          "no_receipt": false,
+          "rejection_reason": null,
+          "decided_by": null,
+          "submitted_at": null,
+          "flagged_at": null,
+          "decided_at": null,
+          "created_at": "2026-12-09T13:54:20.550987+00:00",
+          "updated_at": "2026-12-09T13:54:25.786937+00:00",
+          "category": null,
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        },
+        {
+          "id": 1,
+          "company_id": 1,
+          "employee_id": 1,
+          "status": "in_registry",
+          "merchant_raw": "Yazykovoy tsentr Lingva 9b3fc712",
+          "merchant_id": null,
+          "amount_kopecks": 100000,
+          "purchased_at": "2026-09-15T00:00:00+00:00",
+          "payment_method": "unknown",
+          "fiscal_fn": null,
+          "fiscal_fd": null,
+          "fiscal_fp": null,
+          "category_id": 1,
+          "is_reimbursable": true,
+          "confidence": null,
+          "needs_review": true,
+          "review_reason": "Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)",
+          "employee_comment": "Отправка после проверки полей 9b3fc712",
+          "duplicate_of": null,
+          "no_receipt": false,
+          "rejection_reason": null,
+          "decided_by": 2,
+          "submitted_at": "2026-12-09T13:54:26.925575+00:00",
+          "flagged_at": null,
+          "decided_at": "2026-12-09T13:54:27.020526+00:00",
+          "created_at": "2026-12-09T13:54:20.268886+00:00",
+          "updated_at": "2026-12-09T13:54:27.136774+00:00",
+          "category": "Обучение / Английский язык",
+          "merchant_canonical": null,
+          "employee_name": "Анна Смирнова"
+        }
+      ]
+    }
+  ]
+}

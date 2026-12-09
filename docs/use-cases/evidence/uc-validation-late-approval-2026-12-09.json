@@ -1,0 +1,32 @@
+[
+  {
+    "action": "partial approve included_item_ids=[1] на in_review без позиций",
+    "status": 422,
+    "note": "",
+    "body": "{\"detail\":\"Выберите позиции этого чека\"}"
+  },
+  {
+    "action": "реестр за 2099-01 до одобрения",
+    "status": 201,
+    "note": "",
+    "body": "{\"id\":3,\"company_id\":1,\"period_start\":\"2099-01-01\",\"period_end\":\"2099-01-31\",\"status\":\"draft\",\"total_kopecks\":0,\"created_by\":2,\"created_at\":\"2026-12-09T13:55:45.272557+00:00\",\"sent_at\":null}"
+  },
+  {
+    "action": "approve расхода 2 с покупкой 2099-01-01",
+    "status": 200,
+    "note": "",
+    "body": "{\"id\":2,\"status\":\"approved\"}"
+  },
+  {
+    "action": "GET реестра после позднего одобрения",
+    "status": 200,
+    "note": "total=0 items=[(2, False)]",
+    "body": "{\"id\":3,\"company_id\":1,\"period_start\":\"2099-01-01\",\"period_end\":\"2099-01-31\",\"status\":\"draft\",\"total_kopecks\":0,\"created_by\":2,\"created_at\":\"2026-12-09T13:55:45.272557+00:00\",\"sent_at\":null,\"items\":[{\"registry_id\":3,\"expense_id\":2,\"included\":false,\"amount_kopecks\":100,\"exclusion_reason\":\"Нет одобрения / документа\",\"full_name\":\"Анна Смирнова\",\"merchant_raw\":\"X\"}]}"
+  },
+  {
+    "action": "статус расхода 2 после позднего одобрения",
+    "status": 200,
+    "note": "",
+    "body": "{\"id\":2,\"company_id\":1,\"employee_id\":1,\"status\":\"approved\",\"merchant_raw\":\"X\",\"merchant_id\":null,\"amount_kopecks\":100,\"purchased_at\":\"2099-01-01T00:00:00+00:00\",\"payment_method\":\"unknown\",\"fiscal_fn\":null,\"fiscal_fd\":null,\"fiscal_fp\":null,\"category_id\":8,\"is_reimbursable\":true,\"confidence\":null,\"needs_review\":true,\"review_reason\":\"Не все поля распознаны; сверьте оригинал и заполните вручную; Модель недоступна или ответ некорректен (ConnectError)\",\"employee_comment\":\"будущая дата\",\"duplicate_of\":null,\"no_receipt\":false,\"rejection_reason\":null,\"decided_by\":2,\"submitted_at\":\"2026-12-09T13:55:29.9"
+  }
+]
