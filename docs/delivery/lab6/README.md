@@ -6,8 +6,10 @@
 владельца проекта. Дата предварительно 11.12.2026, время неизвестно.
 
 Приложение: http://localhost:8400. Grafana: http://localhost:3402/d/rddh-overview.
-Релиз-кандидат: `v1.0.2-demo.2`; точный SHA и фактическое время фриза добавляются
-после проверки кандидата. Операторские команды — [runbook](../../demo/delivery-runbook.md).
+Замороженный релиз: **`v1.0.2-demo.2`**, коммит
+`e4f93b185f53d9c3ef319aaf23311a64d3bae377`.
+Фриз активирован 10.12.2026 в **22:51:13 МСК**; полный 24-часовой интервал не подтверждён.
+Операторские команды — [runbook](../../demo/delivery-runbook.md).
 
 ## Что проверяется
 
@@ -19,9 +21,36 @@
 - Реальный видео-бэкап 2–5 минут; первый кадр офлайн ≤3 с, воспроизведение и SHA256.
 - Проверки релизного тега, мониторинг 6/6 и отсутствие firing alerts.
 
-Фактические JSON, скриншоты и отдельный release-run добавляются после фриза.
+## Фактические результаты на замороженном релизе
+
+| Проверка | Результат | Доказательство |
+| --- | --- | --- |
+| UI-прогон 1 | 7,078 с, без пауз титров; ошибок JS 0 | [rehearsal-1.json](rehearsal-1.json) |
+| UI-прогон 2 с записью | 145,5 с, включая 15 пауз по 9 с; ошибок JS 0 | [rehearsal-2.json](rehearsal-2.json) |
+| Реестр/оригинал/права | 29 400 ₽, SHA256 оригинала совпал, 403/404 ожидаемы в обоих прогонах | те же JSON и [скриншоты](screenshots/04-registry.png) |
+| Видео | 142,32 с; первый декодированный кадр офлайн 0,344 с | [плеер](../../demo/media/index.html), [проверка](../../demo/media/backup-check.json) |
+| Рабочая версия | image IDs пяти сервисов и fingerprint контейнера совпали с фризом | [running-release.json](running-release.json), [freeze.json](freeze.json) |
+| Reset ×2 | 7 расходов, 1 реестр 9 000 ₽ после каждого; чужой sentinel сохранён | [reset-check.json](reset-check.json) |
+| Финальный preflight | роли employee/employee/accountant, 7 расходов, 6/6 exporters, firing alerts 0 | [preflight.json](preflight.json), [Grafana](screenshots/grafana.png) |
+| Отдельный checkout тега | 6/6 gates; 116 pytest, 8 PostgreSQL tests отдельно в CI; 9/9 baseline eval gates | [release-run.md](release-checks/release-run.md) |
+| CI коммита тега | все 11 checks зелёные, включая Demo и PostgreSQL integration | [source-ci.json](source-ci.json) |
+
+Машинный UI-тайминг не включает предварительный reset. Паузы записи дают время
+прочитать экран; запись не ускорена. После репетиций выполнен повторный reset,
+стенд оставлен с начальными данными. Пять рабочих сервисов сверены по Docker image ID,
+исходники внутри expense_store — по тому же SHA256, что у сборки.
+
 Workflow Demo повторяет изолированную сборку/фриз, два браузерных прогона,
 проверку чужого tenant и офлайн-видео на PR и демо-теге.
+
+Проверки коммита релиза: [CI](https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802538),
+[Infrastructure](https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802616),
+[Reliability](https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802510),
+[Demo](https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802681).
+Отдельный [workflow на опубликованном теге](https://github.com/vstu-sii/rddh-5jwf/actions/runs/48633977249)
+повторяет демо-проверки в чистом Linux-окружении.
+Артефакты и финальная запись приложены последующим коммитом документации,
+который не передеплоивает замороженный стенд и не перемещает тег.
 
 ## Происхождение и ограничения
 

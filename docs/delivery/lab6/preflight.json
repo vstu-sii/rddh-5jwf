@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-10T19:55:33.536861+00:00",
+  "url": "http://127.0.0.1:8400",
+  "environment": "local instructor-approved demo",
+  "version": {
+    "release": "demo-e4f93b185f53",
+    "environment": "staging"
+  },
+  "tag": "v1.0.2-demo.2",
+  "freeze_checked": true,
+  "accounts": {
+    "anna": {
+      "role": "employee",
+      "expenses_visible": 5
+    },
+    "sergey": {
+      "role": "employee",
+      "expenses_visible": 2
+    },
+    "accountant": {
+      "role": "accountant",
+      "expenses_visible": 7
+    }
+  },
+  "seeded_cases": 7,
+  "exporters_up": 6,
+  "firing_alerts": [],
+  "public_url_waived_for_lab6": true,
+  "backup": {
+    "offline": true,
+    "first_decoded_frame_seconds": 0.34400000000005093,
+    "duration_seconds": 142.32,
+    "bytes": 9684953,
+    "sha256": "c04a9c604da3d4598ce8ab0283612859bf3b538d0cb7987145e4d103fa37cf23",
+    "duration_in_2_to_5_minutes": true,
+    "playback_verified": true
+  }
+}

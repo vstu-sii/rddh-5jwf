@@ -1,0 +1,97 @@
+{
+  "source": {
+    "pr": 23,
+    "sha": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+    "checks": [
+      {
+        "name": "compose",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "demo",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "architecture",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "integration",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "schema",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "lint-and-test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "evals-smoke",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "infrastructure",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "delivery",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "quality",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "id": 48632802538,
+      "name": "CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802538"
+    },
+    {
+      "id": 48632802510,
+      "name": "Reliability",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802510"
+    },
+    {
+      "id": 48632802616,
+      "name": "Infrastructure",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802616"
+    },
+    {
+      "id": 48632802681,
+      "name": "Demo",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/vstu-sii/rddh-5jwf/actions/runs/48632802681"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "tag": "v1.0.2-demo.2",
+  "commit": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+  "frozen_at": "2026-12-10T19:51:13.389725+00:00",
+  "source_sha256": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+  "images": {
+    "rddh-demo-app:demo-e4f93b185f53": "sha256:c60f313aef11902ddb957ef811e00ff2ade4d0851488adf5ea9e0e9d43dccfd8",
+    "rddh-demo-ocr:demo-e4f93b185f53": "sha256:308db1913d6e132cf0c3188cd8a6fecbe0dcc1089ed42a6f1b5a4b583497d078"
+  },
+  "bundle": ".piptmp/rddh-demo/releases/e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+  "config_sha256": {
+    "compose.monitoring.yml": "d5826d4f06a6dbacd8a9d7420e384995794890ec2a6fdb428760b270ffab00d9",
+    "compose.release.yml": "7b8f3ebde80d51995caf966a7b57d7a2cd828abbd2e983c84e3ae20b92e610a4",
+    "compose.staging.yml": "d1ac3d1f369af911ae9dd82000e16ef5d538af6392345f73cfd4ad287276d249",
+    "compose.yml": "bd483209041c5eaa604c7935b9e1c81a63e2bd820f5bdccad2fcb79a8fd8ebd8",
+    "frontend/nginx.conf": "2dbda53e320870817c84eea0fd5e449813525e885990975b538ee615532de979",
+    "monitoring/alertmanager/alertmanager.yml": "f96be848ecba86896e870e71d8823b93ea9c2ec9bf47697e9a53f27bf5937cbb",
+    "monitoring/alloy/config.alloy": "eea648d9229db3637e1df1f88dc4f20a81c49bd2b52d4fcdaa2ab151d706a9c7",
+    "monitoring/grafana/dashboards/rddh.json": "a6967d4f1388e715ec8fd2fb3ccce24051491650c26b37515438e514037eb931",
+    "monitoring/grafana/provisioning/dashboards/default.yml": "e83cb91241bce9ef0dc5596adcbedb465ed52fa05eabc6a6cfcbc94d75880951",
+    "monitoring/grafana/provisioning/datasources/sources.yml": "cdbac48ce7eae4d820376c231cc450f6b596696614d29722bccb534788bf6c53",
+    "monitoring/loki/config.yml": "65fda2bc4a7b0dd7d8c5986bcd757bcb63adabfb610c9e6022f3fa638fbc42d2",
+    "monitoring/prometheus/alerts.test.yml": "01e80f5a7e0c9fc62424c44affaaf5b18b308f09aef5c0124f058d90da0e1f50",
+    "monitoring/prometheus/alerts.yml": "2eb1661481d3a8356ccc055e8610cb9583f29b734c2e4dbbf6c9c3254610ae14",
+    "monitoring/prometheus/prometheus.yml": "ff150080e04d22d650603ed3cf712d8c8607d6eb82c7faf4b4e49d4d53bbc075",
+    "monitoring/README.md": "dd827baeb591242276d30f7c9db882af9cd26da1a28dc70d0e1c0de8fd1de3dc"
+  },
+  "environment": {
+    "APP_IMAGE": "rddh-demo-app:demo-e4f93b185f53",
+    "OCR_IMAGE": "rddh-demo-ocr:demo-e4f93b185f53",
+    "RELEASE_ID": "demo-e4f93b185f53"
+  },
+  "date": "2026-12-11",
+  "date_status": "tentative; time not confirmed",
+  "public_url_waived_for_lab6": true,
+  "full_24h_freeze_confirmed": false,
+  "model_state": {
+    "model": "qwen2.5:7b-instruct",
+    "manifest_digest": "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "catalog_reachable": false,
+    "weights_verified": false
+  },
+  "config_bundle_activated": true
+}

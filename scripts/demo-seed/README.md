@@ -68,3 +68,8 @@ python scripts/demo-seed/seed.py status
 
 Репетиция: `python -m scripts.demo_seed.rehearse --channel chrome --expect-degraded`.
 Для Linux убрать channel и установить Chromium: `python -m playwright install chromium`.
+
+На подготовленном Windows-компьютере зависимости уже находятся в `.venv`:
+вместо `python` можно вызывать `.venv\Scripts\python.exe` из корня репозитория.
+Для первого запуска в новом окружении также выполнить
+`python -m playwright install chromium ffmpeg` (для записи резервного видео).
