@@ -7,6 +7,15 @@ import subprocess
 
 from scripts.lab5.common import ROOT, now, save
 
+RUNTIME_SOURCES = (
+    "app",
+    "backend",
+    "migrations",
+    "schemas",
+    "frontend/app",
+    "ml/receipt_prompt.py",
+)
+
 
 def run(command):
     if command[0] == "git":
@@ -18,8 +27,10 @@ def run(command):
 
 def fingerprint():
     digest = hashlib.sha256()
-    for folder in ("app", "backend", "migrations", "schemas", "frontend/app"):
-        for path in sorted((ROOT / folder).rglob("*")):
+    for source in RUNTIME_SOURCES:
+        source_path = ROOT / source
+        paths = [source_path] if source_path.is_file() else sorted(source_path.rglob("*"))
+        for path in paths:
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 digest.update(path.relative_to(ROOT).as_posix().encode())
                 digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
@@ -40,11 +51,7 @@ def main(args):
                 "--name-only",
                 "HEAD",
                 "--",
-                "app",
-                "backend",
-                "migrations",
-                "schemas",
-                "frontend/app",
+                *RUNTIME_SOURCES,
             ]
         )
     )

@@ -147,11 +147,17 @@ def main():
     stats = summarize(rows)
     if not stats["calls_with_usage"]:
         raise RuntimeError("No model usage recorded. Check LLM_BASE_URL and LLM_MODEL.")
+    prompt_source = Path("ml/receipt_prompt.py")
     report = {
         "started_at_utc": started_at,
         "source_ref": args.ref,
         "source_commit": source_commit,
         "adapter_sha256": hashlib.sha256(Path(llm_adapter.__file__).read_bytes()).hexdigest(),
+        "prompt_source_sha256": (
+            hashlib.sha256(prompt_source.read_bytes()).hexdigest()
+            if prompt_source.is_file()
+            else None
+        ),
         "dataset_sha256": hashlib.sha256(DATASET.read_bytes()).hexdigest(),
         "runtime": args.runtime,
         "weights_sha256": args.weights_sha256,
