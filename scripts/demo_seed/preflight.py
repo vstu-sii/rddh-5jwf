@@ -42,7 +42,7 @@ def run(args):
         exporters = query('up{job="rddh"}')
         assert len(exporters) == 6 and all(float(x["value"][1]) == 1 for x in exporters)
         alerts = sorted({x["metric"]["alertname"] for x in query('ALERTS{alertstate="firing"}')})
-    data = json.loads((env.state_dir / "data.json").read_text())
+    data = json.loads((env.state_dir / "data.json").read_text(encoding="utf-8"))
     result = {
         "checked_at": now(),
         "url": env.url,
@@ -57,7 +57,7 @@ def run(args):
         "public_url_waived_for_lab6": True,
     }
     if args.backup:
-        proof = json.loads((Path(args.backup) / "backup-check.json").read_text())
+        proof = json.loads((Path(args.backup) / "backup-check.json").read_text(encoding="utf-8"))
         assert proof["offline"] and proof["playback_verified"]
         media = Path(args.backup) / "demo-backup.webm"
         assert hashlib.sha256(media.read_bytes()).hexdigest() == proof["sha256"]

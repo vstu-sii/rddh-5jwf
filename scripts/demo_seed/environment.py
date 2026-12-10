@@ -61,7 +61,7 @@ class DemoEnvironment:
     def command(self):
         root = ROOT
         if self.freeze_file.exists():
-            root = Path(json.loads(self.freeze_file.read_text())["bundle"])
+            root = Path(json.loads(self.freeze_file.read_text(encoding="utf-8"))["bundle"])
             if not root.is_relative_to(self.state_dir):
                 raise ValueError("Invalid frozen bundle location")
         return [

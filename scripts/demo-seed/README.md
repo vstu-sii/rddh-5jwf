@@ -55,7 +55,7 @@ state; команда завершается ошибкой, следующий 
 ## Фриз
 
 ```bash
-python scripts/demo-seed/seed.py freeze --tag v1.0.2-demo.1
+python scripts/demo-seed/seed.py freeze --tag v1.0.2-demo.2
 python scripts/demo-seed/seed.py status
 ```
 

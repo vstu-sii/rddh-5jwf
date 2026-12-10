@@ -26,7 +26,7 @@ def main(argv=None):
     parser.add_argument("--env-file", default=".env.demo")
     parser.add_argument("--project", default="rddh-demo")
     parser.add_argument("--build", action="store_true")
-    parser.add_argument("--tag", default="v1.0.2-demo.1")
+    parser.add_argument("--tag", default="v1.0.2-demo.2")
     args = parser.parse_args(argv)
     if args.action == "init":
         target = Path(args.env_file)

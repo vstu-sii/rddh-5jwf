@@ -16,7 +16,7 @@ CONFIG_FILES = (
 
 
 def model_state(environment):
-    locked = json.loads((ROOT / "locks/model.json").read_text())
+    locked = json.loads((ROOT / "locks/model.json").read_text(encoding="utf-8"))
     catalog = environment.inside(
         """
 import httpx,json
@@ -47,7 +47,7 @@ def image_id(image):
 
 
 def check(environment):
-    record = json.loads(environment.freeze_file.read_text())
+    record = json.loads(environment.freeze_file.read_text(encoding="utf-8"))
     for key in ("APP_IMAGE", "OCR_IMAGE", "RELEASE_ID"):
         if environment.values[key] != record["environment"][key]:
             raise RuntimeError(

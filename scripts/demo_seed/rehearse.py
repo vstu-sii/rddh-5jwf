@@ -34,7 +34,11 @@ def run(args):
     env = DemoEnvironment(args.env_file, args.project)
     env.ready()
     version = httpx.get(env.url + "/version").json()
-    frozen = json.loads(env.freeze_file.read_text()) if env.freeze_file.exists() else None
+    frozen = (
+        json.loads(env.freeze_file.read_text(encoding="utf-8"))
+        if env.freeze_file.exists()
+        else None
+    )
     data = reset(env)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -76,7 +80,9 @@ def run(args):
                         box.style='position:fixed;bottom:18px;left:24px;right:24px;z-index:99999;'+
                             'padding:14px 20px;background:#101b32;color:white;border-radius:12px;'+
                             'font:18px sans-serif;box-shadow:0 4px 30px #0003;pointer-events:none';
-                        document.body.append(box);}
+                    }
+                    const host=document.querySelector('dialog[open]')||document.body;
+                    host.append(box);
                     box.textContent='Локальная демонстрация · '+text;
                 }""",
                     text,

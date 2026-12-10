@@ -1,10 +1,11 @@
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from scripts.demo_seed import cli, freeze
+from scripts.demo_seed import cli, environment, freeze
 from scripts.demo_seed.environment import DemoEnvironment
 
 
@@ -31,6 +32,33 @@ def test_frozen_demo_blocks_rebuild_before_any_docker_mutation(tmp_path, monkeyp
     monkeypatch.setattr(cli, "execute", unexpected)
     with pytest.raises(RuntimeError, match="frozen"):
         cli.main(["start", "--build"])
+
+
+def test_frozen_bundle_with_cyrillic_path_on_non_utf8_windows(tmp_path, monkeypatch):
+    monkeypatch.setattr(environment, "ROOT", tmp_path)
+    env_file = tmp_path / ".env.demo"
+    env_file.write_text(
+        "APP_ENV=staging\nDEMO_ENVIRONMENT=1\nAPP_PORT=8400\n"
+        "APP_IMAGE=demo:fixed\nOCR_IMAGE=ocr:fixed\nRELEASE_ID=demo-fixed\n",
+        encoding="utf-8",
+    )
+    env = DemoEnvironment(env_file)
+    bundle = env.state_dir / "замороженный-релиз"
+    record = {
+        "bundle": str(bundle),
+        "environment": {k: env.values[k] for k in ("APP_IMAGE", "OCR_IMAGE", "RELEASE_ID")},
+        "images": {},
+        "config_sha256": {},
+    }
+    env.freeze_file.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+    original = Path.read_text
+
+    def windows_read(path, encoding=None, **kwargs):
+        return original(path, encoding=encoding or "cp1251", **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", windows_read)
+    assert str(bundle / "compose.yml") in env.command()
+    assert freeze.check(env) == record
 
 
 @pytest.mark.parametrize("drift", [None, "image", "configuration"])

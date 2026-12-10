@@ -16,7 +16,9 @@ def reset(environment):
         "accounts": ACCOUNTS,
         "employee_password": environment.values["DEMO_EMPLOYEE_PASSWORD"],
         "accountant_password": environment.values["DEMO_ACCOUNTANT_PASSWORD"],
-        "pending_keys": json.loads(pending_path.read_text()) if pending_path.exists() else [],
+        "pending_keys": (
+            json.loads(pending_path.read_text(encoding="utf-8")) if pending_path.exists() else []
+        ),
     }
     source = (ROOT / "scripts/demo_seed/store_seed.py").read_text(encoding="utf-8")
     source += "\nimport json\nprint(json.dumps(reset(" + repr(config) + "),ensure_ascii=False))\n"
