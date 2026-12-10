@@ -29,6 +29,8 @@ Qwen manifest digest: `sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7c
 изменившийся digest. Проверка без скачивания/инференса:
 `python scripts/verify_model.py --url http://<доступный-ollama>:11434`.
 Наличие manifest lock не считается проверкой реальных весов или качества модели.
+Формат digest из [Ollama `/api/tags`](https://docs.ollama.com/api/tags) нормализуется:
+API возвращает hex, registry manifest использует префикс `sha256:`; сравнивается полный хеш.
 
 Python base закреплён digest в Dockerfile; Tesseract устанавливается из фиксированного
 Debian snapshot 2025-10-15. Повторяется состав сборки, не заявляется побайтовая

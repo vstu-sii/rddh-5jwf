@@ -13,9 +13,12 @@ def verify(url, lock):
     response = httpx.get(url.rstrip("/") + "/api/tags", timeout=10)
     response.raise_for_status()
     found = next((m for m in response.json()["models"] if m["name"] == lock["model"]), None)
-    if not found or found["digest"] != lock["manifest_digest"]:
+    actual = found.get("digest", "") if found else ""
+    if not isinstance(actual, str) or actual.removeprefix("sha256:") != lock[
+        "manifest_digest"
+    ].removeprefix("sha256:"):
         raise RuntimeError("Pinned Qwen digest missing or changed; do not accept model metrics")
-    return {"model": lock["model"], "digest": found["digest"], "verified": True}
+    return {"model": lock["model"], "digest": lock["manifest_digest"], "verified": True}
 
 
 if __name__ == "__main__":
@@ -29,7 +32,7 @@ if __name__ == "__main__":
     if args.pull:
         response = httpx.post(
             args.url.rstrip("/") + "/api/pull",
-            json={"name": lock["model"], "stream": False},
+            json={"model": lock["model"], "stream": False},
             timeout=1800,
         )
         response.raise_for_status()

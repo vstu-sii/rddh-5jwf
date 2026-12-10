@@ -11,13 +11,16 @@ def test_release_locks_cover_current_direct_dependencies():
 
 
 @pytest.mark.parametrize("matches", [True, False])
-def test_model_verification_refuses_weight_drift(monkeypatch, matches):
+@pytest.mark.parametrize("prefix", ["", "sha256:"])
+def test_model_verification_refuses_weight_drift(monkeypatch, matches, prefix):
     lock = json.loads((verify_model.ROOT / "locks/model.json").read_text())
     payload = {
         "models": [
             {
                 "name": lock["model"],
-                "digest": lock["manifest_digest"] if matches else "sha256:changed",
+                "digest": prefix + lock["manifest_digest"].removeprefix("sha256:")
+                if matches
+                else prefix + "changed",
             }
         ]
     }
