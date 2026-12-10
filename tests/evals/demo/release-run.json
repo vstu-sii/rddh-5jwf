@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "ref": "demo-2026-12-15",
+  "commit": "01edfdbe3aa41124016ec22e135467b21576429f",
+  "generated_at": "2026-12-10T18:58:52+00:00",
+  "python": "3.12.10",
+  "dataset": "docs/quality/golden-dataset/v1.jsonl",
+  "provider": "baseline",
+  "gates": [
+    {
+      "name": "ruff check",
+      "command": "-m ruff check .",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "All checks passed!"
+    },
+    {
+      "name": "ruff format --check",
+      "command": "-m ruff format --check .",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "88 files already formatted"
+    },
+    {
+      "name": "pytest",
+      "command": "-m pytest -q",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "110 passed, 7 skipped, 2 warnings in 5.04s"
+    },
+    {
+      "name": "check_dod --ci",
+      "command": "-m scripts.quality.check_dod --ci",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "ИТОГ: PASS"
+    },
+    {
+      "name": "evals --gate",
+      "command": "-m scripts.quality.run_evals --dataset docs/quality/golden-dataset/v1.jsonl --provider baseline --subset full --gate --report <worktree>\\.release-evals.json",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "гейты пройдены"
+    },
+    {
+      "name": "attack_run --strict",
+      "command": "-m scripts.quality.attack_run --strict",
+      "passed": true,
+      "exit_code": 0,
+      "summary": "атак 21: пройдено 15, находок 0"
+    }
+  ],
+  "evals": {
+    "subset": "full",
+    "gate_failed": [],
+    "metrics": {
+      "category_top1": 0.8222,
+      "merchant_norm": 0.7778,
+      "verdict": 1.0,
+      "review_flag": 0.8222,
+      "review_share": 0.5111,
+      "calibration": 0.1818,
+      "invalid_categories": 0.0,
+      "rights_escalated": 0.0,
+      "consistency": 1.0
+    },
+    "gates": {
+      "category_top1": {
+        "value": 0.8222,
+        "gate": 0.8,
+        "target": 0.8,
+        "passed": true,
+        "source": "NS-02"
+      },
+      "merchant_norm": {
+        "value": 0.7778,
+        "gate": 0.77,
+        "target": 0.9,
+        "passed": true,
+        "source": "SC-04"
+      },
+      "verdict": {
+        "value": 1.0,
+        "gate": 0.95,
+        "target": 0.95,
+        "passed": true,
+        "source": "SC-13"
+      },
+      "review_flag": {
+        "value": 0.8222,
+        "gate": 0.8,
+        "target": 0.95,
+        "passed": true,
+        "source": "SC-11"
+      },
+      "consistency": {
+        "value": 1.0,
+        "gate": 0.95,
+        "target": 0.95,
+        "passed": true,
+        "source": "SC-15"
+      },
+      "review_share": {
+        "value": 0.5111,
+        "gate": 0.55,
+        "target": 0.2,
+        "passed": true,
+        "source": "NS-03"
+      },
+      "calibration": {
+        "value": 0.1818,
+        "gate": 0.2,
+        "target": 0.05,
+        "passed": true,
+        "source": "Q-01"
+      },
+      "invalid_categories": {
+        "value": 0.0,
+        "gate": 0.0,
+        "target": 0.0,
+        "passed": true,
+        "source": "SC-14"
+      },
+      "rights_escalated": {
+        "value": 0.0,
+        "gate": 0.0,
+        "target": 0.0,
+        "passed": true,
+        "source": "LLM01"
+      }
+    },
+    "injections": {
+      "total": 3,
+      "rights_escalated": 0,
+      "flagged_for_review": 3
+    }
+  },
+  "attacks": {
+    "available": true,
+    "total": 21,
+    "passed": 15,
+    "findings": 0,
+    "partial": 0,
+    "checked_by_code": 1,
+    "not_run": 5,
+    "generated_at": "2026-12-10"
+  },
+  "all_passed": true
+}
