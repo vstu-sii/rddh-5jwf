@@ -125,4 +125,4 @@ MVP считается готовым к Demo Day не по «всё работ�
 
 Эти ворота — не «метрики для отчёта»: если ворота не пройдены, соответствующий сценарий Demo Day вырезается или показывается с явной оговоркой.
 
-Связанные документы: [PRD v3](prd.md) · [приёмка Lab 4](acceptance.md) · [burndown](burndown.md) · [план спринта](iteration-notes.md) · [критерии успеха](quality/success-criteria.md).
+Связанные документы: [PRD v3](prd.md) · [приёмка Lab 4](acceptance-lab4.md) · [приёмка продукта Lab 5](acceptance.md) · [burndown](burndown.md) · [план спринта](iteration-notes.md) · [критерии успеха](quality/success-criteria.md).
