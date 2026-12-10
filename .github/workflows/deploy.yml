@@ -33,15 +33,19 @@ jobs:
       - name: Explain deployment activation
         env:
           ENABLED: ${{ vars.DEPLOY_ENABLED }}
+          DEMO_FREEZE: ${{ vars.DEMO_FREEZE }}
         run: |
           if [ "$ENABLED" != true ]; then
             echo 'Remote deployment is not configured. Local staging and rollback are checked by Infrastructure CI.' >> "$GITHUB_STEP_SUMMARY"
             echo 'Lab 3 public URL was waived by the instructor; this does not claim a remote Lab 4 deploy.' >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ "$DEMO_FREEZE" = true ]; then
+            echo 'Demo freeze is active: new releases are blocked. Rollback remains an explicit recovery action.' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   release:
     if: >-
-      vars.DEPLOY_ENABLED == 'true' &&
+      vars.DEPLOY_ENABLED == 'true' && vars.DEMO_FREEZE != 'true' &&
       ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||

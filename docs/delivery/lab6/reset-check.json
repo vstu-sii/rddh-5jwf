@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-12-10T19:55:32.790724+00:00",
+  "resets": [
+    {
+      "expenses": 7,
+      "registries": 1,
+      "registry_total": 900000,
+      "sentinel_preserved": true,
+      "elapsed_seconds": 18.516000000000076
+    },
+    {
+      "expenses": 7,
+      "registries": 1,
+      "registry_total": 900000,
+      "sentinel_preserved": true,
+      "elapsed_seconds": 18.40599999999995
+    }
+  ],
+  "scoped_reset_verified": true,
+  "sentinel_tenant": 5,
+  "note": "Synthetic sentinel remains outside the demo company"
+}

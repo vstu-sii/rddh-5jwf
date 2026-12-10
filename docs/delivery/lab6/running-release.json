@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-10T19:56:39.195744+00:00",
+  "runtime_source_sha256": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+  "expected_source_sha256": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+  "containers": [
+    {
+      "service": "api",
+      "image": "rddh-demo-app:demo-e4f93b185f53",
+      "image_id": "sha256:c60f313aef11902ddb957ef811e00ff2ade4d0851488adf5ea9e0e9d43dccfd8",
+      "healthy": true
+    },
+    {
+      "service": "expense_store",
+      "image": "rddh-demo-app:demo-e4f93b185f53",
+      "image_id": "sha256:c60f313aef11902ddb957ef811e00ff2ade4d0851488adf5ea9e0e9d43dccfd8",
+      "healthy": true
+    },
+    {
+      "service": "recognition_worker",
+      "image": "rddh-demo-app:demo-e4f93b185f53",
+      "image_id": "sha256:c60f313aef11902ddb957ef811e00ff2ade4d0851488adf5ea9e0e9d43dccfd8",
+      "healthy": true
+    },
+    {
+      "service": "llm_adapter",
+      "image": "rddh-demo-app:demo-e4f93b185f53",
+      "image_id": "sha256:c60f313aef11902ddb957ef811e00ff2ade4d0851488adf5ea9e0e9d43dccfd8",
+      "healthy": true
+    },
+    {
+      "service": "ocr_service",
+      "image": "rddh-demo-ocr:demo-e4f93b185f53",
+      "image_id": "sha256:308db1913d6e132cf0c3188cd8a6fecbe0dcc1089ed42a6f1b5a4b583497d078",
+      "healthy": true
+    }
+  ],
+  "all_frozen_images_running": true
+}
