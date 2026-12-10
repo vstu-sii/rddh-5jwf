@@ -10,6 +10,11 @@
 
 ### Что делает workflow
 
+В Lab 5 к общему Compose добавлен `compose.release.yml`: внешние images закреплены
+digest, сборка app/OCR использует hash-locked Python dependencies. `deploy.py`
+подключает overlay для новых релизов и сохраняет исходный рецепт старых при rollback.
+Проверенный кандидат, версии и provenance — [release.md](release.md).
+
 1. `Infrastructure` и обычный `CI` проверяют main. Deploy запускается после Infrastructure
    и через GitHub API проверяет успех **обоих** workflows для того же SHA.
 2. SHA должен оставаться текущим main; PR/fork-код не получает deploy-секретов.
