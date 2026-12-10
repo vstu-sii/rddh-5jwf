@@ -51,6 +51,11 @@ def _run(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     # Дочерние процессы печатают по-русски: на Windows их stdout по умолчанию
     # в cp1251, и без этой переменной итоги приезжают искажёнными.
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    # Trust only the explicitly selected checkout for this child process (Windows ownership).
+    count = int(env.get("GIT_CONFIG_COUNT", "0"))
+    env[f"GIT_CONFIG_KEY_{count}"] = "safe.directory"
+    env[f"GIT_CONFIG_VALUE_{count}"] = str(cwd.resolve())
+    env["GIT_CONFIG_COUNT"] = str(count + 1)
     return subprocess.run(
         command,
         cwd=cwd,
@@ -122,6 +127,10 @@ def execute(ref: str, python: str) -> dict[str, Any]:
     commit = resolved.stdout.strip()
 
     worktree = Path(tempfile.mkdtemp(prefix="rddh-release-"))
+    if worktree.resolve().parent != Path(
+        tempfile.gettempdir()
+    ).resolve() or not worktree.name.startswith("rddh-release-"):
+        raise RuntimeError("Refusing cleanup outside the owned temporary worktree")
     added = _run(["git", "worktree", "add", "--detach", str(worktree), commit], REPO_ROOT)
     if added.returncode != 0:
         shutil.rmtree(worktree, ignore_errors=True)
@@ -287,31 +296,39 @@ def main(argv: list[str] | None = None) -> int:
         help="не писать файлы, а сверить с уже записанным артефактом",
     )
     parser.add_argument("--python", default=sys.executable, help="интерпретатор для гейтов")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=RESULT_JSON.parent,
+        help="Отдельный каталог доказательств: не перезаписывать исторический прогон другого тега",
+    )
     args = parser.parse_args(argv)
+    result_json = args.output_dir / RESULT_JSON.name
+    result_md = args.output_dir / RESULT_MD.name
 
     payload = execute(args.ref, args.python)
 
     if args.check:
-        if not RESULT_JSON.exists():
-            print(f"Нет записанного артефакта {RESULT_JSON}", file=sys.stderr)
+        if not result_json.exists():
+            print(f"Нет записанного артефакта {result_json}", file=sys.stderr)
             return 1
-        recorded = json.loads(RESULT_JSON.read_text(encoding="utf-8"))
+        recorded = json.loads(result_json.read_text(encoding="utf-8"))
         problems = compare(recorded, payload)
         for problem in problems:
             print(f"РАСХОЖДЕНИЕ: {problem}", file=sys.stderr)
         print("Артефакт совпадает с прогоном" if not problems else "Артефакт устарел")
         return 0 if not problems else 1
 
-    RESULT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    RESULT_JSON.write_text(
+    result_json.parent.mkdir(parents=True, exist_ok=True)
+    result_json.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    RESULT_MD.write_text(render_markdown(payload), encoding="utf-8")
+    result_md.write_text(render_markdown(payload), encoding="utf-8")
 
     passed = sum(1 for gate in payload["gates"] if gate["passed"])
     print(f"Тег {payload['ref']} ({payload['commit'][:7]}): гейтов {len(payload['gates'])}")
     print(f"Пройдено: {passed}, провалено: {len(payload['gates']) - passed}")
-    print(f"Артефакт: {RESULT_JSON}")
+    print(f"Артефакт: {result_json}")
     return 0 if payload["all_passed"] else 1
 
 

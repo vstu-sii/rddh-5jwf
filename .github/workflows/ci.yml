@@ -17,7 +17,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install --require-hashes -r locks/dev.lock
 
       - name: Lint (ruff)
         run: ruff check .
@@ -38,7 +38,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install quality dependencies
-        run: pip install jsonschema pyyaml
+        run: pip install --require-hashes -r locks/dev.lock
 
       - name: Golden dataset (DoD Q-01…Q-08)
         run: python scripts/quality/check_golden.py docs/quality/golden-dataset/v1.jsonl
@@ -61,7 +61,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install quality dependencies
-        run: pip install jsonschema pyyaml
+        run: pip install --require-hashes -r locks/dev.lock
 
       # Полный набор — это гейт: критерий лабы 4 требует порогов на полном
       # наборе, а не на выборке. Мини-срез оставлен первым, чтобы быстрый
@@ -158,7 +158,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install --require-hashes -r locks/dev.lock
 
       # Критерий лабы 4 (Quality & Safety): критические UC покрыты
       # интеграционными тестами против реального PostgreSQL. Тесты сами

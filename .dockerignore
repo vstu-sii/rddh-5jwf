@@ -9,3 +9,7 @@ __pycache__
 docs
 tests
 .env
+.env.*
+.piptmp
+reports
+lab*.md

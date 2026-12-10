@@ -1,0 +1,464 @@
+{
+  "started_at": "2026-12-10T11:49:44.767548+00:00",
+  "ended_at": "2026-12-10T11:54:18.154628+00:00",
+  "environment": "isolated-local-staging",
+  "model": "configured Qwen unavailable; real rules/manual fallback",
+  "receipt_kind": "mix",
+  "photo_fixture_sha256": "c519468bd84dbcb3b981be6b4b664655656b7a0ec166a5eabd569ed56068e22d",
+  "arrival_model": "closed-loop, zero think time; pre-authenticated synthetic users",
+  "http_slo": "p95 <=1000 ms, <=1% unexpected responses",
+  "recognition_slo": "upload-to-recognized p95 <=8000 ms, <=1% errors; polling resolution 150ms",
+  "http_stages": [
+    {
+      "samples": 294,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 31.99999999992542,
+      "p95_ms": 62.99999999987449,
+      "max_ms": 109.99999999989996,
+      "throughput_per_second": 24.5,
+      "status_counts": {
+        "200": 207,
+        "201": 87
+      },
+      "concurrency": 1,
+      "measured_seconds": 12.0,
+      "profiles": {
+        "UC-no-receipt": {
+          "samples": 87,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 62.00000000012551,
+          "p95_ms": 77.99999999997453,
+          "max_ms": 109.99999999989996,
+          "throughput_per_second": 7.25,
+          "status_counts": {
+            "201": 87
+          }
+        },
+        "UC-registry-csv": {
+          "samples": 29,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 30.99999999994907,
+          "p95_ms": 46.99999999979809,
+          "max_ms": 47.000000000025466,
+          "throughput_per_second": 2.4166666666666665,
+          "status_counts": {
+            "200": 29
+          }
+        },
+        "UC-status": {
+          "samples": 178,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 31.000000000176442,
+          "p95_ms": 47.000000000025466,
+          "max_ms": 94.00000000005093,
+          "throughput_per_second": 14.833333333333334,
+          "status_counts": {
+            "200": 178
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 543,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 77.99999999997453,
+      "p95_ms": 141.0000000000764,
+      "max_ms": 297.00000000002547,
+      "throughput_per_second": 44.838976052849254,
+      "status_counts": {
+        "200": 382,
+        "201": 161
+      },
+      "concurrency": 4,
+      "measured_seconds": 12.1099999999999,
+      "profiles": {
+        "UC-no-receipt": {
+          "samples": 161,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 125.0,
+          "p95_ms": 172.00000000002547,
+          "max_ms": 297.00000000002547,
+          "throughput_per_second": 13.294797687861381,
+          "status_counts": {
+            "201": 161
+          }
+        },
+        "UC-registry-csv": {
+          "samples": 52,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 77.99999999997453,
+          "p95_ms": 109.99999999989996,
+          "max_ms": 155.99999999994907,
+          "throughput_per_second": 4.293971924029763,
+          "status_counts": {
+            "200": 52
+          }
+        },
+        "UC-status": {
+          "samples": 330,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 77.99999999997453,
+          "p95_ms": 94.00000000005093,
+          "max_ms": 202.99999999997453,
+          "throughput_per_second": 27.25020644095811,
+          "status_counts": {
+            "200": 330
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 560,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 155.99999999994907,
+      "p95_ms": 265.999999999849,
+      "max_ms": 391.0000000000764,
+      "throughput_per_second": 46.36529226693171,
+      "status_counts": {
+        "200": 389,
+        "201": 171
+      },
+      "concurrency": 8,
+      "measured_seconds": 12.077999999999975,
+      "profiles": {
+        "UC-no-receipt": {
+          "samples": 171,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 233.9999999999236,
+          "p95_ms": 281.9999999999254,
+          "max_ms": 391.0000000000764,
+          "throughput_per_second": 14.157973174366647,
+          "status_counts": {
+            "201": 171
+          }
+        },
+        "UC-registry-csv": {
+          "samples": 55,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 140.00000000010004,
+          "p95_ms": 234.99999999989996,
+          "max_ms": 265.999999999849,
+          "throughput_per_second": 4.553734061930792,
+          "status_counts": {
+            "200": 55
+          }
+        },
+        "UC-status": {
+          "samples": 334,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 140.99999999984902,
+          "p95_ms": 202.99999999997453,
+          "max_ms": 265.999999999849,
+          "throughput_per_second": 27.653585030634268,
+          "status_counts": {
+            "200": 334
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 566,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 297.00000000002547,
+      "p95_ms": 516.0000000000764,
+      "max_ms": 671.9999999997981,
+      "throughput_per_second": 46.382037203966334,
+      "status_counts": {
+        "200": 396,
+        "201": 170
+      },
+      "concurrency": 16,
+      "measured_seconds": 12.202999999999975,
+      "profiles": {
+        "UC-no-receipt": {
+          "samples": 170,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 469.00000000005093,
+          "p95_ms": 561.9999999998981,
+          "max_ms": 671.9999999997981,
+          "throughput_per_second": 13.931000573629465,
+          "status_counts": {
+            "201": 170
+          }
+        },
+        "UC-registry-csv": {
+          "samples": 52,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 281.00000000017644,
+          "p95_ms": 344.00000000005093,
+          "max_ms": 375.0,
+          "throughput_per_second": 4.261247234286659,
+          "status_counts": {
+            "200": 52
+          }
+        },
+        "UC-status": {
+          "samples": 344,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 280.99999999994907,
+          "p95_ms": 359.99999999989996,
+          "max_ms": 468.0000000000746,
+          "throughput_per_second": 28.18978939605021,
+          "status_counts": {
+            "200": 344
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 548,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 608.9999999999236,
+      "p95_ms": 1108.9999999999236,
+      "max_ms": 1265.999999999849,
+      "throughput_per_second": 44.563714727169135,
+      "status_counts": {
+        "200": 379,
+        "201": 169
+      },
+      "concurrency": 32,
+      "measured_seconds": 12.297000000000025,
+      "profiles": {
+        "UC-no-receipt": {
+          "samples": 169,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 1015.999999999849,
+          "p95_ms": 1172.0000000000255,
+          "max_ms": 1265.999999999849,
+          "throughput_per_second": 13.743189395787562,
+          "status_counts": {
+            "201": 169
+          }
+        },
+        "UC-registry-csv": {
+          "samples": 52,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 578.0000000002019,
+          "p95_ms": 750.0,
+          "max_ms": 827.9999999999745,
+          "throughput_per_second": 4.228673660242327,
+          "status_counts": {
+            "200": 52
+          }
+        },
+        "UC-status": {
+          "samples": 327,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 577.9999999999745,
+          "p95_ms": 797.0000000000255,
+          "max_ms": 906.0000000001764,
+          "throughput_per_second": 26.591851671139246,
+          "status_counts": {
+            "200": 327
+          }
+        }
+      },
+      "within_slo": false
+    }
+  ],
+  "recognition_stages": [
+    {
+      "samples": 100,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 484.99999999989996,
+      "p95_ms": 1469.000000000051,
+      "max_ms": 2405.999999999949,
+      "throughput_per_second": 1.2628335459103115,
+      "status_counts": {
+        "202": 100
+      },
+      "concurrency": 1,
+      "measured_seconds": 79.18700000000013,
+      "degraded": 100,
+      "profiles": {
+        "UC-upload-PDF-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 297.00000000002547,
+          "p95_ms": 1312.0000000001255,
+          "max_ms": 2405.999999999949,
+          "throughput_per_second": 0.6314167729551557,
+          "status_counts": {
+            "202": 50
+          }
+        },
+        "UC-upload-photo-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 500.0,
+          "p95_ms": 1500.0,
+          "max_ms": 2390.999999999849,
+          "throughput_per_second": 0.6314167729551557,
+          "status_counts": {
+            "202": 50
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 100,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 1750.0,
+      "p95_ms": 2890.0000000001,
+      "max_ms": 4030.999999999949,
+      "throughput_per_second": 2.5157232704402515,
+      "status_counts": {
+        "202": 100
+      },
+      "concurrency": 4,
+      "measured_seconds": 39.75,
+      "degraded": 100,
+      "profiles": {
+        "UC-upload-PDF-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 1702.9999999999745,
+          "p95_ms": 2750.0,
+          "max_ms": 3671.999999999798,
+          "throughput_per_second": 1.2578616352201257,
+          "status_counts": {
+            "202": 50
+          }
+        },
+        "UC-upload-photo-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 1750.0,
+          "p95_ms": 2922.0000000000255,
+          "max_ms": 4030.999999999949,
+          "throughput_per_second": 1.2578616352201257,
+          "status_counts": {
+            "202": 50
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 100,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 3484.9999999999,
+      "p95_ms": 5594.000000000051,
+      "max_ms": 7328.999999999951,
+      "throughput_per_second": 2.294683218981622,
+      "status_counts": {
+        "202": 100
+      },
+      "concurrency": 8,
+      "measured_seconds": 43.57899999999995,
+      "degraded": 100,
+      "profiles": {
+        "UC-upload-PDF-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 3437.0000000001255,
+          "p95_ms": 5452.9999999999745,
+          "max_ms": 7328.999999999951,
+          "throughput_per_second": 1.147341609490811,
+          "status_counts": {
+            "202": 50
+          }
+        },
+        "UC-upload-photo-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 3608.9999999999236,
+          "p95_ms": 5890.999999999849,
+          "max_ms": 7219.000000000051,
+          "throughput_per_second": 1.147341609490811,
+          "status_counts": {
+            "202": 50
+          }
+        }
+      },
+      "within_slo": true
+    },
+    {
+      "samples": 100,
+      "errors": 0,
+      "error_ratio": 0.0,
+      "p50_ms": 7562.0000000001255,
+      "p95_ms": 8734.9999999999,
+      "max_ms": 9281.000000000176,
+      "throughput_per_second": 2.1673168617251797,
+      "status_counts": {
+        "202": 100
+      },
+      "concurrency": 16,
+      "measured_seconds": 46.1400000000001,
+      "degraded": 100,
+      "profiles": {
+        "UC-upload-PDF-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 7375.0,
+          "p95_ms": 8703.000000000202,
+          "max_ms": 8811.999999999898,
+          "throughput_per_second": 1.0836584308625898,
+          "status_counts": {
+            "202": 50
+          }
+        },
+        "UC-upload-photo-to-recognized": {
+          "samples": 50,
+          "errors": 0,
+          "error_ratio": 0.0,
+          "p50_ms": 7609.000000000151,
+          "p95_ms": 8828.99999999995,
+          "max_ms": 9281.000000000176,
+          "throughput_per_second": 1.0836584308625898,
+          "status_counts": {
+            "202": 50
+          }
+        }
+      },
+      "within_slo": false
+    }
+  ],
+  "http_capacity": {
+    "largest_passing_concurrency": 16,
+    "first_failing_concurrency": 32,
+    "limit_found": true
+  },
+  "recognition_capacity": {
+    "largest_passing_concurrency": 8,
+    "first_failing_concurrency": 16,
+    "limit_found": true
+  },
+  "note": "Capacity applies only to this host, fixture and degraded model mode; not Qwen inference throughput"
+}

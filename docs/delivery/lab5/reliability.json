@@ -1,0 +1,75 @@
+{
+  "environment": "isolated-local-staging",
+  "started_at": "2026-12-10T11:38:16.029137+00:00",
+  "ended_at": "2026-12-10T11:55:34.642313+00:00",
+  "observed_seconds": 1038.613176,
+  "sampling_interval_seconds": 2,
+  "method": "successful HTTP samples / actual samples; not a continuous production uptime SLA",
+  "planned_fault_exclusion": "exclude request intervals overlapping a recorded fault/maintenance interval",
+  "probes": {
+    "readiness": {
+      "whole_window": {
+        "samples": 512,
+        "successful": 455,
+        "availability_percent": 88.8671875,
+        "p50_ms": 31.99999999992542,
+        "p95_ms": 828.9999999999509,
+        "server_500_count": 0
+      },
+      "outside_planned_faults": {
+        "samples": 378,
+        "successful": 378,
+        "availability_percent": 100.0,
+        "p50_ms": 31.99999999992542,
+        "p95_ms": 390.999999999849,
+        "server_500_count": 0
+      }
+    },
+    "business_read": {
+      "whole_window": {
+        "samples": 512,
+        "successful": 490,
+        "availability_percent": 95.703125,
+        "p50_ms": 31.99999999992542,
+        "p95_ms": 219.00000000005093,
+        "server_500_count": 0
+      },
+      "outside_planned_faults": {
+        "samples": 379,
+        "successful": 379,
+        "availability_percent": 100.0,
+        "p50_ms": 31.99999999992542,
+        "p95_ms": 219.00000000005093,
+        "server_500_count": 0
+      }
+    }
+  },
+  "final_exporters": [
+    {
+      "service": "api:9100",
+      "up": 1.0
+    },
+    {
+      "service": "expense_store:9100",
+      "up": 1.0
+    },
+    {
+      "service": "recognition_worker:9100",
+      "up": 1.0
+    },
+    {
+      "service": "alert_sink:9100",
+      "up": 1.0
+    },
+    {
+      "service": "ocr_service:9100",
+      "up": 1.0
+    },
+    {
+      "service": "llm_adapter:9100",
+      "up": 1.0
+    }
+  ],
+  "final_firing_alerts": [],
+  "final_snapshot_at": "2026-12-10T11:57:27.197766+00:00"
+}
