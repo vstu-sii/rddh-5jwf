@@ -1,9 +1,11 @@
-FROM python:3.11-slim AS app
+FROM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d AS app
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY locks/runtime.lock ./locks/runtime.lock
+COPY locks/model.json ./locks/model.json
+COPY scripts/verify_model.py ./scripts/verify_model.py
+RUN pip install --no-cache-dir --require-hashes -r locks/runtime.lock
 
 COPY app ./app
 COPY backend ./backend
@@ -20,7 +22,11 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM app AS ocr
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
+RUN rm /etc/apt/sources.list.d/debian.sources \
+    && printf 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20251015T000000Z bookworm main\n' > /etc/apt/sources.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
 USER rddh
 CMD ["uvicorn", "backend.ocr:app", "--host", "0.0.0.0", "--port", "8080"]
 

@@ -8,8 +8,10 @@ from contextlib import asynccontextmanager
 
 import boto3
 import psycopg
-from botocore.exceptions import ClientError
+from botocore.config import Config
+from botocore.exceptions import ClientError, ConnectionError, HTTPClientError
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -22,7 +24,12 @@ from backend.security import check_password, internal, password_hash, setting
 
 
 def connection():
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(
+        os.environ["DATABASE_URL"],
+        row_factory=dict_row,
+        connect_timeout=int(os.getenv("DB_CONNECT_TIMEOUT_SECONDS", "3")),
+        options="-c statement_timeout=10000 -c lock_timeout=3000",
+    ) as conn:
         yield conn
 
 
@@ -33,6 +40,7 @@ def s3():
         aws_access_key_id=os.getenv("S3_ACCESS_KEY", "rddh"),
         aws_secret_access_key=os.getenv("S3_SECRET_KEY", "rddh-local-secret"),
         region_name="us-east-1",
+        config=Config(connect_timeout=3, read_timeout=5, retries={"max_attempts": 1}),
     )
 
 
@@ -94,6 +102,23 @@ async def lifespan(app):
 
 app = FastAPI(title="RDDH Expense Store", lifespan=lifespan, dependencies=[Depends(internal)])
 instrument(app, "expense_store")
+
+
+@app.exception_handler(psycopg.OperationalError)
+@app.exception_handler(psycopg.InterfaceError)
+@app.exception_handler(psycopg.errors.QueryCanceled)
+@app.exception_handler(psycopg.errors.LockNotAvailable)
+@app.exception_handler(ConnectionError)
+@app.exception_handler(HTTPClientError)
+@app.exception_handler(ClientError)
+async def dependency_unavailable(request, exc):
+    # No query, DSN, exception string or request payload in the response/log.
+    event("expense_store", "dependency.unavailable", reason=type(exc).__name__)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Хранилище временно недоступно. Повторите запрос"},
+        headers={"Retry-After": "3"},
+    )
 
 
 def actor(conn=Depends(connection), x_user_id: int = Header()) -> dict:

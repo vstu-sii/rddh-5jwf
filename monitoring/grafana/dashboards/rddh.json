@@ -282,7 +282,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"rddh\"} | json | event=~\"limit.*|guard.*|budget.*|llm.*|alert.*\"",
+          "expr": "{job=\"rddh\"} | json | event=~\"limit.*|guard.*|budget.*|llm.*|alert.*|dependency.*\"",
           "queryType": "range"
         }
       ],

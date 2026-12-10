@@ -1,0 +1,62 @@
+name: Reliability
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*-rc.*']
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install hash-locked test environment
+        run: pip install --require-hashes -r locks/dev.lock
+      - name: Release lock checks and regression
+        run: |
+          python scripts/check_locks.py
+          ruff check .
+          ruff format --check .
+          pytest -q
+          python scripts/quality/check_dod.py --ci
+          python -m scripts.quality.run_evals --dataset docs/quality/golden-dataset/v1.jsonl --provider baseline --subset full --gate --report reports/lab5/release-evals.json
+          python -m scripts.quality.attack_run --strict
+      - name: Initialize isolated experiment
+        run: |
+          python -m scripts.lab5.init
+      - name: Build pinned release recipe and wait
+        run: docker compose --env-file .env.lab5 -p rddh-lab5 -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml up -d --build --wait --wait-timeout 300
+      - name: Live load smoke and dependency faults
+        run: |
+          mkdir -p reports/lab5
+          python -m scripts.lab5.reliability --seconds 600 > reports/lab5/observation.log 2>&1 &
+          observer_pid=$!
+          trap 'touch reports/lab5/stop-observation; wait "$observer_pid" || true' EXIT
+          python -m scripts.lab5.load --levels 1,4 --seconds 2 --recognition-levels 1,4 --recognition-samples 8
+          python -m scripts.lab5.failures
+          touch reports/lab5/stop-observation
+          wait "$observer_pid"
+      - name: Capture image/package provenance
+        run: python -m scripts.release_manifest --output reports/lab5/release-manifest.json
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab5-reliability-${{ github.sha }}
+          path: reports/lab5/
+      - name: Failure logs
+        if: failure()
+        run: docker compose --env-file .env.lab5 -p rddh-lab5 -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml logs --no-color --tail 70
+      - name: Stop isolated CI environment
+        if: always()
+        run: docker compose --env-file .env.lab5 -p rddh-lab5 -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml -f compose.testing.yml --profile faults down -v

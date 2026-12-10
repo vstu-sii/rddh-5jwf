@@ -39,6 +39,13 @@ async def store(method, path, user_id=None, **kwargs):
             message = response.json().get("detail", "Ошибка хранилища")
         except ValueError:
             message = "Ошибка хранилища"
+        if response.status_code >= 500:
+            # Do not expose dependency errors or retry mutating requests automatically.
+            raise HTTPException(
+                503,
+                "Хранилище временно недоступно. Повторите запрос",
+                headers={"Retry-After": "3"},
+            )
         raise HTTPException(response.status_code, message)
     return response.json()
 

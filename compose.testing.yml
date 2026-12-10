@@ -1,0 +1,13 @@
+# Fault injection only: overlay used by scripts/lab5/failures.py in rddh-lab5 projects.
+services:
+  llm_adapter:
+    environment:
+      LLM_BASE_URL: http://model_fault:8080/v1
+      LLM_TIMEOUT_SECONDS: "1"
+  model_fault:
+    image: ${APP_IMAGE:-rddh-app:dev}
+    profiles: [faults]
+    command: [python, /fault.py]
+    volumes:
+      - ./scripts/lab5/provider_fault.py:/fault.py:ro
+    networks: [backend]

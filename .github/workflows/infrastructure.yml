@@ -15,17 +15,17 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install acceptance dependencies
-        run: pip install httpx==0.27.2 python-dotenv==1.0.1
+        run: pip install --require-hashes -r locks/dev.lock
       - name: Initialize isolated staging secrets
         run: python scripts/init_environment.py --environment staging --output .env.staging --port-offset 100
       - name: Validate configurations
         run: |
-          docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml config -q
+          docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml config -q
           python scripts/check_environment_parity.py
           docker run --rm -v "$PWD/monitoring/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
           docker run --rm -v "$PWD/monitoring/prometheus:/tests:ro" --entrypoint promtool prom/prometheus:v3.7.3 test rules /tests/alerts.test.yml
       - name: Start production-like staging
-        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml up -d --build --wait --wait-timeout 300
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml up -d --build --wait --wait-timeout 300
       - name: Existing expense lifecycle through staging
         run: |
           set -a
@@ -45,7 +45,7 @@ jobs:
           if-no-files-found: warn
       - name: Logs on failure
         if: failure()
-        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml logs --tail 80 --no-color
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml logs --tail 80 --no-color
       - name: Stop isolated CI environment
         if: always()
-        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.staging.yml down -v
+        run: docker compose --env-file .env.staging -p rddh-staging -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml down -v

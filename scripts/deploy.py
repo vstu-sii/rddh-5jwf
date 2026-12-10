@@ -32,7 +32,7 @@ def deployment_lock(directory):
 
 def compose_command(manifest):
     root = Path(manifest["root"])
-    return [
+    command = [
         "docker",
         "compose",
         "--env-file",
@@ -43,9 +43,12 @@ def compose_command(manifest):
         str(root / "compose.yml"),
         "-f",
         str(root / "compose.monitoring.yml"),
-        "-f",
-        str(root / f"compose.{manifest['environment']}.yml"),
     ]
+    # Previous releases may predate the digest overlay; preserve their original recipe on rollback.
+    if (root / "compose.release.yml").exists():
+        command.extend(["-f", str(root / "compose.release.yml")])
+    command.extend(["-f", str(root / f"compose.{manifest['environment']}.yml")])
+    return command
 
 
 def apply(manifest, wait_timeout):

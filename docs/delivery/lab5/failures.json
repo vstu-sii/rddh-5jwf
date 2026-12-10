@@ -1,0 +1,80 @@
+{
+  "environment": "isolated-local-staging",
+  "cases": [
+    {
+      "case": "expense_db",
+      "started_at": "2026-12-10T11:48:43.553781+00:00",
+      "read_http": 503,
+      "write_http": 503,
+      "readiness_http": 503,
+      "liveness_http": 200,
+      "outage_assertions_seconds": 0.48499999999989996,
+      "recovery_to_readiness_seconds": 1.4370000000001255,
+      "recovery_to_original_seconds": 1.469000000000051,
+      "original_and_expense_preserved": true
+    },
+    {
+      "case": "expense_store",
+      "started_at": "2026-12-10T11:48:45.576874+00:00",
+      "read_http": 503,
+      "write_http": 503,
+      "readiness_http": 503,
+      "liveness_http": 200,
+      "outage_assertions_seconds": 1.844000000000051,
+      "recovery_to_readiness_seconds": 3.484000000000151,
+      "recovery_to_original_seconds": 3.5620000000001255,
+      "original_and_expense_preserved": true
+    },
+    {
+      "case": "task_queue",
+      "started_at": "2026-12-10T11:48:51.045095+00:00",
+      "upload_http": 202,
+      "terminal_status": "recognized",
+      "needs_review": true,
+      "degraded": true,
+      "durable_outbox_completed": true,
+      "liveness_http": 200,
+      "outage_assertions_seconds": 5.75,
+      "recovery_to_readiness_seconds": 0.39000000000010004,
+      "recovery_to_original_seconds": 0.4370000000001255,
+      "original_and_expense_preserved": true
+    },
+    {
+      "case": "llm_adapter",
+      "started_at": "2026-12-10T11:48:57.290919+00:00",
+      "upload_http": 202,
+      "terminal_status": "recognized",
+      "needs_review": true,
+      "degraded": true,
+      "durable_outbox_completed": false,
+      "liveness_http": 200,
+      "outage_assertions_seconds": 2.530999999999949,
+      "recovery_to_readiness_seconds": 0.4530000000002019,
+      "recovery_to_original_seconds": 0.5,
+      "original_and_expense_preserved": true
+    },
+    {
+      "case": "receipt_files",
+      "started_at": "2026-12-10T11:49:00.403390+00:00",
+      "file_http": 503,
+      "readiness_http": 503,
+      "liveness_http": 200,
+      "outage_assertions_seconds": 11.9849999999999,
+      "recovery_to_readiness_seconds": 13.983999999999924,
+      "recovery_to_original_seconds": 14.04600000000005,
+      "original_and_expense_preserved": true
+    },
+    {
+      "case": "model_timeout",
+      "response_http": 200,
+      "provider_attempts": 2,
+      "timeout_seconds_per_attempt": 1,
+      "degraded": true,
+      "needs_review": true,
+      "measured_seconds_including_recreate": 4.9220000000000255
+    }
+  ],
+  "all_passed": true,
+  "ended_at": "2026-12-10T11:49:43.603999+00:00",
+  "note": "Real dependencies stopped/restarted; synthetic slow HTTP server tests timeout, not model quality"
+}

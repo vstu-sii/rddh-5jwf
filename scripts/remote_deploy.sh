@@ -21,7 +21,7 @@ sha256sum --check images.sha256
 gzip -dc images.tar.gz | docker load
 # Pull infra images at the exact tags from the release's Compose files.
 docker compose --env-file "$env_file" -p "rddh-$environment" \
-  -f compose.yml -f compose.monitoring.yml -f "compose.$environment.yml" pull --ignore-buildable
+  -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f "compose.$environment.yml" pull --ignore-buildable
 "$base/venv/bin/python" scripts/deploy.py deploy --environment "$environment" --state-dir "$state" \
   --env-file "$env_file" --release "$release" --app-image "rddh-app:$release" --ocr-image "rddh-ocr:$release"
 ln -sfn "$directory" "$base/current"

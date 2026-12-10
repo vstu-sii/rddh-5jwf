@@ -75,7 +75,7 @@ jobs:
           mkdir bundle
           docker save "rddh-app:$REVISION" "rddh-ocr:$REVISION" | gzip > bundle/images.tar.gz
           (cd bundle && sha256sum images.tar.gz > images.sha256)
-          tar -czf bundle/config.tar.gz compose.yml compose.monitoring.yml compose.staging.yml compose.production.yml monitoring scripts/deploy.py scripts/remote_deploy.sh frontend/nginx.conf
+          tar -czf bundle/config.tar.gz compose.yml compose.monitoring.yml compose.release.yml compose.staging.yml compose.production.yml locks monitoring scripts/deploy.py scripts/remote_deploy.sh frontend/nginx.conf
       - uses: actions/upload-artifact@v4
         with:
           name: release
