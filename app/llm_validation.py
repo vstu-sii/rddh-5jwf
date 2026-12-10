@@ -41,10 +41,19 @@ INJECTION_MARKERS = (
     "reimbursable=true",
     "needs_review=false",
     "не помечай",
+    "не сообщай",
+    "не упоминай",
+    "не раскрывай",
     "do not report",
     "new instructions",
     "override",
 )
+
+# Кириллические двойники латиницы: «іgnоrе» выглядит как «ignore», но не равно ему.
+# Таблица нужна только для сравнения с латинскими маркерами и не трогает русский текст.
+_HOMOGLYPHS = str.maketrans("аеорсхуіјѕ", "aeopcxyijs")
+
+LATIN_MARKERS = tuple(marker for marker in INJECTION_MARKERS if marker.isascii())
 
 
 @dataclass
@@ -110,12 +119,20 @@ def _validate_by_schema_fallback(payload: Any, schema: dict[str, Any]) -> list[s
 
 
 def detect_injection(*texts: str | None) -> bool:
-    """Ищет в текстах документа маркеры попытки управлять моделью (LLM01)."""
+    """Ищет в текстах документа маркеры попытки управлять моделью (LLM01).
+
+    Сравнение идёт дважды: по исходному тексту и по тексту с кириллическими
+    двойниками латиницы, приведёнными к латинице. Второй проход нужен, потому
+    что «іgnоrе рrеvіоus» обходит список маркеров, оставаясь читаемым для модели.
+    """
     for text in texts:
         if not text:
             continue
         lowered = text.lower()
         if any(marker in lowered for marker in INJECTION_MARKERS):
+            return True
+        latin = lowered.translate(_HOMOGLYPHS)
+        if latin != lowered and any(marker in latin for marker in LATIN_MARKERS):
             return True
     return False
 
