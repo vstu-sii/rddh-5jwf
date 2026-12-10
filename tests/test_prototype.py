@@ -127,3 +127,29 @@ def test_llm_transport_guardrails_and_usage(monkeypatch, mode):
 def test_store_and_model_are_internal():
     client = TestClient(llm_adapter.app)
     assert client.get("/health").status_code == 401
+
+
+@pytest.mark.parametrize("document_text", ["", " \n\t"], ids=["empty", "whitespace"])
+def test_missing_receipt_text_skips_budget_and_model(monkeypatch, document_text):
+    def unexpected_model_client(**kwargs):
+        pytest.fail("Unreadable receipts must be sent to review before any external call")
+
+    monkeypatch.setattr(llm_adapter.httpx, "AsyncClient", unexpected_model_client)
+    response = TestClient(llm_adapter.app).post(
+        "/categorize",
+        headers={"X-Service-Token": "local-internal-change-me"},
+        json={
+            "merchant_raw": "Skyeng",
+            "document_text": document_text,
+            "categories": ["Обучение / Английский язык"],
+            "expense_id": 1,
+            "user_id": 1,
+            "company_id": 1,
+        },
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["degraded"] and result["needs_review"]
+    assert not result["accepted"] and result["category"] is None
+    assert result["tokens_in"] is None and result["tokens_out"] is None
+    assert result["reasons"] == ["Ручная проверка: receipt_text_missing"]

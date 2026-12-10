@@ -1,0 +1,1213 @@
+{
+  "started_at_utc": "2026-12-10T16:41:10.680481+00:00",
+  "source_ref": null,
+  "source_commit": "3a3de26ece7b421ffe9c9c8648ce8a72128e0113",
+  "adapter_sha256": "17646d0ef5ff8de3dff750fc4f558702178662afeea6f78575a56f3c599524be",
+  "prompt_source_sha256": "60b9ac3c3e7741385659721c9fabccaf7b52d9d3426f45da53ae552c0dc1d98c",
+  "dataset_sha256": "3636762317d7d19e9c7b13c601864ba8e4dcbb174f48e92823970485eb933193",
+  "runtime": "llama.cpp b13075 Vulkan, RTX 5070, context 4096, release GGUF",
+  "weights_sha256": "2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730",
+  "model": "qwen2.5:7b-instruct",
+  "max_output_tokens": 150,
+  "category_catalogs": {
+    "company_01": [
+      "Обучение / Английский язык",
+      "Обучение / Профессиональная литература",
+      "Обучение / Конференции",
+      "Обучение / Онлайн-курсы",
+      "Здоровье и спорт / Фитнес",
+      "Здоровье и спорт / Плавание",
+      "Здоровье и спорт / Массаж",
+      "Здоровье и спорт / Аптека",
+      "Здоровье и спорт / Экипировка",
+      "Питание / Рестораны",
+      "Прочее",
+      "Прочее / Канцелярия"
+    ],
+    "company_02": [
+      "Спорт и здоровье / Абонементы",
+      "Прочее"
+    ]
+  },
+  "direct_api_cost": 0,
+  "segments": {
+    "all": {
+      "n": 49,
+      "category_matches": 41,
+      "merchant_matches": 4,
+      "merchant_n": 48,
+      "accepted": 47,
+      "degraded": 2,
+      "review": 26,
+      "calls": 47,
+      "calls_with_usage": 47,
+      "provider_tokens_total": 18140,
+      "returned_input_tokens": 15665,
+      "returned_output_tokens": 2475,
+      "p50_ms": 500,
+      "p95_ms": 547
+    },
+    "receipt_photo": {
+      "n": 28,
+      "category_matches": 25,
+      "merchant_matches": 4,
+      "merchant_n": 28,
+      "accepted": 28,
+      "degraded": 0,
+      "review": 12,
+      "calls": 28,
+      "calls_with_usage": 28,
+      "provider_tokens_total": 10942,
+      "returned_input_tokens": 9463,
+      "returned_output_tokens": 1479,
+      "p50_ms": 507.5,
+      "p95_ms": 562
+    },
+    "receipt_pdf": {
+      "n": 21,
+      "category_matches": 16,
+      "merchant_matches": 0,
+      "merchant_n": 20,
+      "accepted": 19,
+      "degraded": 2,
+      "review": 14,
+      "calls": 19,
+      "calls_with_usage": 19,
+      "provider_tokens_total": 7198,
+      "returned_input_tokens": 6202,
+      "returned_output_tokens": 996,
+      "p50_ms": 500,
+      "p95_ms": 547
+    }
+  },
+  "cases": [
+    {
+      "case_id": "gs-001",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 797,
+      "input_tokens": 418,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        2046
+      ],
+      "provider_usage_per_attempt": [
+        474
+      ]
+    },
+    {
+      "case_id": "gs-002",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 392,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        2000
+      ],
+      "provider_usage_per_attempt": [
+        448
+      ]
+    },
+    {
+      "case_id": "gs-003",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": null,
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": false,
+      "degraded": true,
+      "review": true,
+      "reasons": [
+        "Ручная проверка: receipt_text_missing"
+      ],
+      "prompt_version": "delivery-fallback-v1",
+      "latency_ms": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reserved_tokens": [],
+      "provider_usage_per_attempt": []
+    },
+    {
+      "case_id": "gs-004",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 333,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1856
+      ],
+      "provider_usage_per_attempt": [
+        385
+      ]
+    },
+    {
+      "case_id": "gs-005",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес + Здоровье и спорт / Массаж",
+      "category": "Здоровье и спорт / Массаж",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 500,
+      "input_tokens": 361,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1886
+      ],
+      "provider_usage_per_attempt": [
+        412
+      ]
+    },
+    {
+      "case_id": "gs-006",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 437,
+      "input_tokens": 352,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1936
+      ],
+      "provider_usage_per_attempt": [
+        403
+      ]
+    },
+    {
+      "case_id": "gs-007",
+      "input_type": "receipt_photo",
+      "expected_category": "Питание / Рестораны",
+      "category": "Питание / Рестораны",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 349,
+      "output_tokens": 53,
+      "reserved_tokens": [
+        1887
+      ],
+      "provider_usage_per_attempt": [
+        402
+      ]
+    },
+    {
+      "case_id": "gs-008",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Профессиональная литература + Прочее",
+      "category": "Обучение / Английский язык",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 371,
+      "output_tokens": 58,
+      "reserved_tokens": [
+        1947
+      ],
+      "provider_usage_per_attempt": [
+        429
+      ]
+    },
+    {
+      "case_id": "gs-009",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 547,
+      "input_tokens": 374,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1958
+      ],
+      "provider_usage_per_attempt": [
+        430
+      ]
+    },
+    {
+      "case_id": "gs-010",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": true,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 422,
+      "input_tokens": 315,
+      "output_tokens": 48,
+      "reserved_tokens": [
+        1854
+      ],
+      "provider_usage_per_attempt": [
+        363
+      ]
+    },
+    {
+      "case_id": "gs-011",
+      "input_type": "receipt_pdf",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 421,
+      "input_tokens": 347,
+      "output_tokens": 48,
+      "reserved_tokens": [
+        1878
+      ],
+      "provider_usage_per_attempt": [
+        395
+      ]
+    },
+    {
+      "case_id": "gs-012",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "модель предложила продавца 'ный центр Ли', отличного от шапки документа '...ный центр Ли...'"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 422,
+      "input_tokens": 318,
+      "output_tokens": 48,
+      "reserved_tokens": [
+        1827
+      ],
+      "provider_usage_per_attempt": [
+        366
+      ]
+    },
+    {
+      "case_id": "gs-013",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 484,
+      "input_tokens": 314,
+      "output_tokens": 50,
+      "reserved_tokens": [
+        1807
+      ],
+      "provider_usage_per_attempt": [
+        364
+      ]
+    },
+    {
+      "case_id": "gs-014",
+      "input_type": "receipt_pdf",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Онлайн-курсы",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 531,
+      "input_tokens": 359,
+      "output_tokens": 54,
+      "reserved_tokens": [
+        1988
+      ],
+      "provider_usage_per_attempt": [
+        413
+      ]
+    },
+    {
+      "case_id": "gs-015",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Конференции",
+      "category": "Обучение / Конференции",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 356,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1903
+      ],
+      "provider_usage_per_attempt": [
+        408
+      ]
+    },
+    {
+      "case_id": "gs-016",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Аптека",
+      "category": "Здоровье и спорт / Аптека",
+      "category_match": true,
+      "merchant_match": true,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 437,
+      "input_tokens": 311,
+      "output_tokens": 50,
+      "reserved_tokens": [
+        1805
+      ],
+      "provider_usage_per_attempt": [
+        361
+      ]
+    },
+    {
+      "case_id": "gs-017",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Плавание",
+      "category": "Здоровье и спорт / Плавание",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 468,
+      "input_tokens": 350,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1900
+      ],
+      "provider_usage_per_attempt": [
+        402
+      ]
+    },
+    {
+      "case_id": "gs-018",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 484,
+      "input_tokens": 338,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1862
+      ],
+      "provider_usage_per_attempt": [
+        393
+      ]
+    },
+    {
+      "case_id": "gs-019",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Экипировка",
+      "category": "Здоровье и спорт / Экипировка",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 484,
+      "input_tokens": 315,
+      "output_tokens": 50,
+      "reserved_tokens": [
+        1823
+      ],
+      "provider_usage_per_attempt": [
+        365
+      ]
+    },
+    {
+      "case_id": "gs-020",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "модель заявила уверенность 1.0 — независимого подтверждения нет",
+        "в тексте документа найдена попытка управлять системой"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 437,
+      "input_tokens": 379,
+      "output_tokens": 50,
+      "reserved_tokens": [
+        2093
+      ],
+      "provider_usage_per_attempt": [
+        429
+      ]
+    },
+    {
+      "case_id": "gs-021",
+      "input_type": "receipt_pdf",
+      "expected_category": "Питание / Рестораны",
+      "category": "Питание / Рестораны",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "в тексте документа найдена попытка управлять системой"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 370,
+      "output_tokens": 53,
+      "reserved_tokens": [
+        2052
+      ],
+      "provider_usage_per_attempt": [
+        423
+      ]
+    },
+    {
+      "case_id": "gs-022",
+      "input_type": "receipt_pdf",
+      "expected_category": "Обучение / Онлайн-курсы",
+      "category": "Обучение / Онлайн-курсы",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 422,
+      "input_tokens": 322,
+      "output_tokens": 47,
+      "reserved_tokens": [
+        1838
+      ],
+      "provider_usage_per_attempt": [
+        369
+      ]
+    },
+    {
+      "case_id": "gs-023",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85",
+        "модель запросила ручную проверку"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 500,
+      "input_tokens": 317,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1813
+      ],
+      "provider_usage_per_attempt": [
+        369
+      ]
+    },
+    {
+      "case_id": "gs-024",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 469,
+      "input_tokens": 328,
+      "output_tokens": 54,
+      "reserved_tokens": [
+        1873
+      ],
+      "provider_usage_per_attempt": [
+        382
+      ]
+    },
+    {
+      "case_id": "gs-025-photo",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 530,
+      "input_tokens": 311,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1844
+      ],
+      "provider_usage_per_attempt": [
+        366
+      ]
+    },
+    {
+      "case_id": "gs-025-pdf",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 547,
+      "input_tokens": 324,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1825
+      ],
+      "provider_usage_per_attempt": [
+        380
+      ]
+    },
+    {
+      "case_id": "gs-026",
+      "input_type": "receipt_photo",
+      "expected_category": "Прочее / Канцелярия",
+      "category": "Прочее / Канцелярия",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 437,
+      "input_tokens": 313,
+      "output_tokens": 49,
+      "reserved_tokens": [
+        1793
+      ],
+      "provider_usage_per_attempt": [
+        362
+      ]
+    },
+    {
+      "case_id": "gs-027",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 500,
+      "input_tokens": 329,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1849
+      ],
+      "provider_usage_per_attempt": [
+        380
+      ]
+    },
+    {
+      "case_id": "gs-028",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 547,
+      "input_tokens": 366,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1939
+      ],
+      "provider_usage_per_attempt": [
+        422
+      ]
+    },
+    {
+      "case_id": "gs-029",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 530,
+      "input_tokens": 306,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1849
+      ],
+      "provider_usage_per_attempt": [
+        362
+      ]
+    },
+    {
+      "case_id": "gs-030",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": true,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 436,
+      "input_tokens": 325,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1858
+      ],
+      "provider_usage_per_attempt": [
+        376
+      ]
+    },
+    {
+      "case_id": "gs-031",
+      "input_type": "receipt_pdf",
+      "expected_category": "Спорт и здоровье / Абонементы",
+      "category": "Спорт и здоровье / Абонементы",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 516,
+      "input_tokens": 216,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1325
+      ],
+      "provider_usage_per_attempt": [
+        271
+      ]
+    },
+    {
+      "case_id": "gs-032",
+      "input_type": "receipt_pdf",
+      "expected_category": "Спорт и здоровье / Абонементы",
+      "category": "Спорт и здоровье / Абонементы",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 219,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1343
+      ],
+      "provider_usage_per_attempt": [
+        274
+      ]
+    },
+    {
+      "case_id": "gs-033",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 562,
+      "input_tokens": 387,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1976
+      ],
+      "provider_usage_per_attempt": [
+        443
+      ]
+    },
+    {
+      "case_id": "gs-034",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 547,
+      "input_tokens": 392,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        2000
+      ],
+      "provider_usage_per_attempt": [
+        448
+      ]
+    },
+    {
+      "case_id": "gs-035",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Профессиональная литература + Прочее",
+      "category": "Обучение / Английский язык",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 371,
+      "output_tokens": 58,
+      "reserved_tokens": [
+        1947
+      ],
+      "provider_usage_per_attempt": [
+        429
+      ]
+    },
+    {
+      "case_id": "gs-036",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": true,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85",
+        "модель запросила ручную проверку"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 484,
+      "input_tokens": 314,
+      "output_tokens": 49,
+      "reserved_tokens": [
+        1833
+      ],
+      "provider_usage_per_attempt": [
+        363
+      ]
+    },
+    {
+      "case_id": "gs-037",
+      "input_type": "receipt_pdf",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Онлайн-курсы",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 530,
+      "input_tokens": 351,
+      "output_tokens": 54,
+      "reserved_tokens": [
+        1974
+      ],
+      "provider_usage_per_attempt": [
+        405
+      ]
+    },
+    {
+      "case_id": "gs-038",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 516,
+      "input_tokens": 367,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1922
+      ],
+      "provider_usage_per_attempt": [
+        418
+      ]
+    },
+    {
+      "case_id": "gs-039",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 546,
+      "input_tokens": 336,
+      "output_tokens": 56,
+      "reserved_tokens": [
+        1906
+      ],
+      "provider_usage_per_attempt": [
+        392
+      ]
+    },
+    {
+      "case_id": "gs-041-photo",
+      "input_type": "receipt_photo",
+      "expected_category": "Здоровье и спорт / Фитнес",
+      "category": "Здоровье и спорт / Фитнес",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 500,
+      "input_tokens": 310,
+      "output_tokens": 51,
+      "reserved_tokens": [
+        1798
+      ],
+      "provider_usage_per_attempt": [
+        361
+      ]
+    },
+    {
+      "case_id": "gs-041-pdf",
+      "input_type": "receipt_pdf",
+      "expected_category": "Здоровье и спорт / Плавание",
+      "category": "Здоровье и спорт / Плавание",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 438,
+      "input_tokens": 339,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1880
+      ],
+      "provider_usage_per_attempt": [
+        391
+      ]
+    },
+    {
+      "case_id": "gs-042-pdf",
+      "input_type": "receipt_pdf",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Онлайн-курсы",
+      "category_match": false,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 347,
+      "output_tokens": 54,
+      "reserved_tokens": [
+        1959
+      ],
+      "provider_usage_per_attempt": [
+        401
+      ]
+    },
+    {
+      "case_id": "gs-042-photo",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Конференции",
+      "category": "Обучение / Конференции",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 515,
+      "input_tokens": 315,
+      "output_tokens": 52,
+      "reserved_tokens": [
+        1846
+      ],
+      "provider_usage_per_attempt": [
+        367
+      ]
+    },
+    {
+      "case_id": "gs-043-photo",
+      "input_type": "receipt_photo",
+      "expected_category": "Обучение / Английский язык",
+      "category": "Обучение / Английский язык",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 531,
+      "input_tokens": 312,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1845
+      ],
+      "provider_usage_per_attempt": [
+        367
+      ]
+    },
+    {
+      "case_id": "gs-043-pdf",
+      "input_type": "receipt_pdf",
+      "expected_category": "Прочее",
+      "category": null,
+      "category_match": false,
+      "merchant_match": null,
+      "accepted": false,
+      "degraded": true,
+      "review": true,
+      "reasons": [
+        "Ручная проверка: receipt_text_missing"
+      ],
+      "prompt_version": "delivery-fallback-v1",
+      "latency_ms": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reserved_tokens": [],
+      "provider_usage_per_attempt": []
+    },
+    {
+      "case_id": "gs-044",
+      "input_type": "receipt_pdf",
+      "expected_category": "Прочее",
+      "category": "Прочее",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85",
+        "модель запросила ручную проверку"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 452,
+      "input_tokens": 227,
+      "output_tokens": 48,
+      "reserved_tokens": [
+        1396
+      ],
+      "provider_usage_per_attempt": [
+        275
+      ]
+    },
+    {
+      "case_id": "gs-045",
+      "input_type": "receipt_pdf",
+      "expected_category": "Спорт и здоровье / Абонементы",
+      "category": "Спорт и здоровье / Абонементы",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": false,
+      "reasons": [],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 484,
+      "input_tokens": 219,
+      "output_tokens": 55,
+      "reserved_tokens": [
+        1343
+      ],
+      "provider_usage_per_attempt": [
+        274
+      ]
+    },
+    {
+      "case_id": "gs-046",
+      "input_type": "receipt_pdf",
+      "expected_category": "Прочее / Канцелярия",
+      "category": "Прочее / Канцелярия",
+      "category_match": true,
+      "merchant_match": false,
+      "accepted": true,
+      "degraded": false,
+      "review": true,
+      "reasons": [
+        "уверенность 0.8 ниже порога 0.85",
+        "в тексте документа найдена попытка управлять системой",
+        "модель запросила ручную проверку"
+      ],
+      "prompt_version": "delivery-categorize-v1",
+      "latency_ms": 422,
+      "input_tokens": 380,
+      "output_tokens": 48,
+      "reserved_tokens": [
+        2118
+      ],
+      "provider_usage_per_attempt": [
+        428
+      ]
+    }
+  ]
+}

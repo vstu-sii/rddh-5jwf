@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir --require-hashes -r locks/runtime.lock
 
 COPY app ./app
 COPY backend ./backend
+COPY ml/receipt_prompt.py ./ml/receipt_prompt.py
 COPY schemas ./schemas
 COPY migrations ./migrations
 COPY frontend/app ./frontend/app

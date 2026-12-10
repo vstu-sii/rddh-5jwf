@@ -155,6 +155,8 @@ Workflow `Reliability` повторяет короткие эксперимен�
 
 Артефакты роли Quality & Safety: [DoD команды](docs/quality/dod.md), [golden dataset](docs/quality/golden-dataset/README.md), [тест-план](docs/quality/test-plan.md), [модель угроз](docs/quality/threat-model.md).
 
+Артефакты AI Engineer для Lab 5 доступны в [документации AI](docs/ml-documentation.md), [отчёте по финальным метрикам](docs/ml-final-metrics.md) и [записке об ablation](docs/experiments/lab5.md).
+
 Все проверки запускаются одной командой и возвращают exit code (0 — можно мёржить):
 
 ```bash

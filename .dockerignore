@@ -12,4 +12,5 @@ tests
 .env.*
 .piptmp
 reports
+tmp
 lab*.md
