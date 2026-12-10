@@ -1,0 +1,60 @@
+name: Demo
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*-demo.*']
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked browser environment
+        run: |
+          pip install --require-hashes -r locks/browser.lock
+          python -m playwright install --with-deps chromium
+      - name: Prepare isolated demo
+        run: |
+          python scripts/demo-seed/seed.py init
+          python scripts/demo-seed/seed.py start --build
+      - name: Freeze exact tested revision and reject rebuilds
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          python scripts/demo-seed/seed.py freeze --tag "$REVISION"
+          if python scripts/demo-seed/seed.py start --build; then
+            echo 'Frozen demo unexpectedly accepted a rebuild'
+            exit 1
+          fi
+          python scripts/demo-seed/seed.py start
+      - name: Two real browser rehearsals and scoped reset on frozen revision
+        run: |
+          python -m scripts.demo_seed.rehearse --expect-degraded --output reports/lab6/rehearsal-1
+          python -m scripts.demo_seed.rehearse --expect-degraded --output reports/lab6/rehearsal-2
+          python -m scripts.demo_seed.check_reset --report reports/lab6/reset-check.json
+      - name: Video fallback really works offline
+        run: python -m scripts.demo_seed.backup --folder docs/demo/media
+      - name: Final demo preflight and red team
+        run: |
+          python -m scripts.demo_seed.preflight --require-freeze --backup docs/demo/media --report reports/lab6/preflight.json
+          python -m scripts.quality.demo_redteam
+      - name: Upload demo evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-demo-${{ github.sha }}
+          path: reports/lab6/
+      - name: Failure logs
+        if: failure()
+        run: docker compose --env-file .env.demo -p rddh-demo -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml logs --no-color --tail 60
+      - name: Stop isolated CI demo
+        if: always()
+        run: docker compose --env-file .env.demo -p rddh-demo -f compose.yml -f compose.monitoring.yml -f compose.release.yml -f compose.staging.yml down -v
