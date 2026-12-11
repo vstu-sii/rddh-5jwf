@@ -1,0 +1,33 @@
+{
+  "tag": "v1.0.2-demo.2",
+  "commit": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+  "runtime_source_sha256": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+  "services": {
+    "api": {
+      "image": "sha256:ed66eacdb7e41e3dfb9f184fcbef27a4aa84bde640c9e4269f7eabaf4fc2c435",
+      "revision": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+      "source_sha256_label": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71"
+    },
+    "expense_store": {
+      "image": "sha256:ed66eacdb7e41e3dfb9f184fcbef27a4aa84bde640c9e4269f7eabaf4fc2c435",
+      "revision": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+      "source_sha256_label": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+      "source_sha256_inside": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71"
+    },
+    "recognition_worker": {
+      "image": "sha256:ed66eacdb7e41e3dfb9f184fcbef27a4aa84bde640c9e4269f7eabaf4fc2c435",
+      "revision": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+      "source_sha256_label": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71"
+    },
+    "ocr_service": {
+      "image": "sha256:a4b95ced6ae6132ff530a8ae105048c4c9ffca30897f5a92b67a05f86652bb0d",
+      "revision": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+      "source_sha256_label": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71"
+    },
+    "llm_adapter": {
+      "image": "sha256:ed66eacdb7e41e3dfb9f184fcbef27a4aa84bde640c9e4269f7eabaf4fc2c435",
+      "revision": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+      "source_sha256_label": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71"
+    }
+  }
+}

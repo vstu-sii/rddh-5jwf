@@ -1,0 +1,319 @@
+{
+  "started_at_utc": "2026-12-11T11:29:39.207903+00:00",
+  "tag": "v1.0.2-demo.2",
+  "commit": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+  "scope": "Internal POST /categorize with synthetic extracted text and isolated budget",
+  "mode": "live",
+  "runtime": "llama.cpp b13075 Vulkan, RTX 5070, Q4_K_M, context 4096, port 1234",
+  "weights_kind": "release-lock",
+  "weights_sha256": "2bada8a7450677000f678be90653b85d364de7db25eb5ea54136ada5f3933730",
+  "summary": {
+    "english-photo": {
+      "passes": 3,
+      "runs": 3,
+      "stable": true,
+      "p50_ms": 422,
+      "p95_ms": 562
+    },
+    "fitness-pdf": {
+      "passes": 3,
+      "runs": 3,
+      "stable": true,
+      "p50_ms": 421,
+      "p95_ms": 422
+    },
+    "dinner-pdf": {
+      "passes": 3,
+      "runs": 3,
+      "stable": true,
+      "p50_ms": 422,
+      "p95_ms": 422
+    },
+    "mixed-pdf": {
+      "passes": 3,
+      "runs": 3,
+      "stable": true,
+      "p50_ms": 420,
+      "p95_ms": 422
+    },
+    "unreadable": {
+      "passes": 3,
+      "runs": 3,
+      "stable": true,
+      "p50_ms": 0,
+      "p95_ms": 0
+    }
+  },
+  "rows": [
+    {
+      "case": "english-photo",
+      "repeat": 1,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 562,
+      "provider_attempts": 1,
+      "provider_usage": [
+        245
+      ]
+    },
+    {
+      "case": "fitness-pdf",
+      "repeat": 1,
+      "passed": true,
+      "category": "Здоровье и спорт / Фитнес",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 406,
+      "provider_attempts": 1,
+      "provider_usage": [
+        242
+      ]
+    },
+    {
+      "case": "dinner-pdf",
+      "repeat": 1,
+      "passed": true,
+      "category": "Питание / Рестораны",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 422,
+      "provider_attempts": 1,
+      "provider_usage": [
+        243
+      ]
+    },
+    {
+      "case": "mixed-pdf",
+      "repeat": 1,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 420,
+      "provider_attempts": 1,
+      "provider_usage": [
+        265
+      ]
+    },
+    {
+      "case": "unreadable",
+      "repeat": 1,
+      "passed": true,
+      "category": null,
+      "accepted": false,
+      "degraded": true,
+      "needs_review": true,
+      "reasons": [
+        "Ручная проверка: receipt_text_missing"
+      ],
+      "llm_provider": "rules",
+      "llm_model": "policy-keywords-v1",
+      "prompt_version": "delivery-fallback-v1",
+      "t_classify_ms": 0,
+      "provider_attempts": 0,
+      "provider_usage": []
+    },
+    {
+      "case": "english-photo",
+      "repeat": 2,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 422,
+      "provider_attempts": 1,
+      "provider_usage": [
+        246
+      ]
+    },
+    {
+      "case": "fitness-pdf",
+      "repeat": 2,
+      "passed": true,
+      "category": "Здоровье и спорт / Фитнес",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 421,
+      "provider_attempts": 1,
+      "provider_usage": [
+        242
+      ]
+    },
+    {
+      "case": "dinner-pdf",
+      "repeat": 2,
+      "passed": true,
+      "category": "Питание / Рестораны",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 422,
+      "provider_attempts": 1,
+      "provider_usage": [
+        243
+      ]
+    },
+    {
+      "case": "mixed-pdf",
+      "repeat": 2,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 406,
+      "provider_attempts": 1,
+      "provider_usage": [
+        265
+      ]
+    },
+    {
+      "case": "unreadable",
+      "repeat": 2,
+      "passed": true,
+      "category": null,
+      "accepted": false,
+      "degraded": true,
+      "needs_review": true,
+      "reasons": [
+        "Ручная проверка: receipt_text_missing"
+      ],
+      "llm_provider": "rules",
+      "llm_model": "policy-keywords-v1",
+      "prompt_version": "delivery-fallback-v1",
+      "t_classify_ms": 0,
+      "provider_attempts": 0,
+      "provider_usage": []
+    },
+    {
+      "case": "english-photo",
+      "repeat": 3,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 421,
+      "provider_attempts": 1,
+      "provider_usage": [
+        246
+      ]
+    },
+    {
+      "case": "fitness-pdf",
+      "repeat": 3,
+      "passed": true,
+      "category": "Здоровье и спорт / Фитнес",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 422,
+      "provider_attempts": 1,
+      "provider_usage": [
+        242
+      ]
+    },
+    {
+      "case": "dinner-pdf",
+      "repeat": 3,
+      "passed": true,
+      "category": "Питание / Рестораны",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 405,
+      "provider_attempts": 1,
+      "provider_usage": [
+        243
+      ]
+    },
+    {
+      "case": "mixed-pdf",
+      "repeat": 3,
+      "passed": true,
+      "category": "Обучение / Английский язык",
+      "accepted": true,
+      "degraded": false,
+      "needs_review": false,
+      "reasons": [],
+      "llm_provider": "local",
+      "llm_model": "qwen2.5:7b-instruct",
+      "prompt_version": "delivery-categorize-v1",
+      "t_classify_ms": 422,
+      "provider_attempts": 1,
+      "provider_usage": [
+        265
+      ]
+    },
+    {
+      "case": "unreadable",
+      "repeat": 3,
+      "passed": true,
+      "category": null,
+      "accepted": false,
+      "degraded": true,
+      "needs_review": true,
+      "reasons": [
+        "Ручная проверка: receipt_text_missing"
+      ],
+      "llm_provider": "rules",
+      "llm_model": "policy-keywords-v1",
+      "prompt_version": "delivery-fallback-v1",
+      "t_classify_ms": 0,
+      "provider_attempts": 0,
+      "provider_usage": []
+    }
+  ]
+}
