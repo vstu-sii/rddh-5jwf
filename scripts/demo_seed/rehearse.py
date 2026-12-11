@@ -212,6 +212,11 @@ def run(args):
     assert not errors, errors
     if args.expect_degraded:
         assert detail["runs"][0]["degraded"], "Expected an actual model failure/manual fallback"
+    if args.require_model:
+        run = detail["runs"][0]
+        assert run["llm_provider"] == "local" and run["llm_model"] == "qwen2.5:7b-instruct"
+        assert not run["degraded"], "Actual Qwen inference failed or response was invalid"
+        assert run["tokens_in"] > 0 and run["tokens_out"] > 0, "Model usage must be real"
     result = {
         "started_at": started,
         "ended_at": now(),
@@ -265,6 +270,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", default="reports/lab6/rehearsal")
     parser.add_argument("--channel", default="")
     parser.add_argument("--record", action="store_true")
-    parser.add_argument("--expect-degraded", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--expect-degraded", action="store_true")
+    mode.add_argument("--require-model", action="store_true")
     parser.add_argument("--pace", type=float, default=9)
     run(parser.parse_args())

@@ -39,6 +39,12 @@ http://localhost:3401, Grafana http://localhost:3402/d/rddh-overview. Данны
 подтверждениями человека. Распознавание не подменяется заранее написанным ответом.
 При недоступной Qwen явно работает деградация/ручная проверка.
 
+Для нормального режима после base start запустить установленную модель:
+`python -m scripts.demo_seed.model start --gpu --warm`.
+Установка проверенного GGUF один раз и проверки реального inference описаны в
+[qwen.md](../../docs/demo/qwen.md). Обычная репетиция с обязательным ответом Qwen:
+`python -m scripts.demo_seed.rehearse --channel chrome --require-model`.
+
 ## Что очищает reset
 
 Worker временно останавливается и возвращается в finally. Владелец данных
