@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import time
 from pathlib import Path
 
 import httpx
@@ -39,8 +40,14 @@ def run(args):
             r.raise_for_status()
             return r.json()["data"]["result"]
 
-        exporters = query('up{job="rddh"}')
-        assert len(exporters) == 6 and all(float(x["value"][1]) == 1 for x in exporters)
+        # Reset briefly stops worker; its last scrape can stay down until the next interval.
+        deadline = time.monotonic() + 35
+        while True:
+            exporters = query('up{job="rddh"}')
+            if len(exporters) == 6 and all(float(x["value"][1]) == 1 for x in exporters):
+                break
+            assert time.monotonic() < deadline, "Application exporters did not recover after reset"
+            time.sleep(1)
         alerts = sorted({x["metric"]["alertname"] for x in query('ALERTS{alertstate="firing"}')})
     data = json.loads((env.state_dir / "data.json").read_text(encoding="utf-8"))
     result = {

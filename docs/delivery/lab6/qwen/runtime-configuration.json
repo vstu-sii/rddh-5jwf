@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-11T13:28:36.883317+00:00",
+  "image": "ollama/ollama:0.40.4@sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6",
+  "image_id": "sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6",
+  "gpu_requests": [
+    {
+      "Driver": "",
+      "Count": -1,
+      "DeviceIDs": null,
+      "Capabilities": [
+        [
+          "gpu"
+        ]
+      ],
+      "Options": null
+    }
+  ],
+  "keep_alive": [
+    "OLLAMA_KEEP_ALIVE=30m"
+  ],
+  "runtime_override": "services:\n  llm_runtime:\n    gpus: all\n    environment:\n      OLLAMA_KEEP_ALIVE: 30m\n",
+  "app_frozen_tag": "v1.0.2-demo.2",
+  "app_frozen_commit": "e4f93b185f53d9c3ef319aaf23311a64d3bae377",
+  "app_runtime_source_sha256": "93ccc0f0a2c0c60fc3331502cf30d5de80e39ab67f8172f8498adc8d85b48a71",
+  "model_state": {
+    "model": "qwen2.5:7b-instruct",
+    "manifest_digest": "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "catalog_reachable": true,
+    "weights_verified": true
+  }
+}

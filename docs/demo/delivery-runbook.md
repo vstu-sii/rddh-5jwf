@@ -8,6 +8,7 @@
 
 ```bash
 python scripts/demo-seed/seed.py start
+python -m scripts.demo_seed.model start --gpu --warm
 python scripts/demo-seed/seed.py reset
 python -m scripts.demo_seed.preflight --require-freeze --backup docs/demo/media
 ```
@@ -16,6 +17,8 @@ python -m scripts.demo_seed.preflight --require-freeze --backup docs/demo/media
 После фриза start не собирает образы. Пароли находятся только в своём `.env.demo`:
 Анна anna.demo@example.test, Сергей sergey.demo@example.test, бухгалтер elena.demo@example.test.
 Приложение 8400, Grafana 3402; резервный `media/index.html` заранее открыт локально.
+Qwen установлена из проверенного GGUF и работает в GPU; [команды и протокол](qwen.md).
+Прогрев выполняется заранее: первый холодный запуск заметно дольше рабочих вызовов.
 
 ## Технический маршрут для блока живого показа
 

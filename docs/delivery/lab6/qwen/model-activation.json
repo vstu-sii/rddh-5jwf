@@ -1,0 +1,9 @@
+{
+  "model": "qwen2.5:7b-instruct",
+  "manifest_digest": "sha256:845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "catalog_reachable": true,
+  "weights_verified": true,
+  "checked_at": "2026-12-11T13:22:36.620099+00:00",
+  "gpu_requested": true,
+  "weights_size": 4683073952
+}
